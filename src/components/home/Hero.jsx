@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, MapPin } from 'lucide-react';
 import Button from '../ui/Button';
@@ -21,6 +21,90 @@ const roofDraw = {
   }),
 };
 
+const HERO_VIDEO = '/videos/bf-immo-hero.mp4';
+const HERO_POSTER = '/images/bf-immo-hero-poster.jpg';
+
+/**
+ * Arrière-plan vidéo de l'accueil (design uniquement).
+ * - la photo d'attente s'affiche tout de suite, la vidéo démarre ensuite (page déjà chargée)
+ * - pas de vidéo si l'utilisateur a demandé moins d'animations ou active l'économie de données
+ * - la vidéo se met en pause quand le bandeau n'est plus visible
+ * - voile clair sur mobile, voile sombre allégé sur ordinateur : le texte reste lisible
+ */
+function HeroVideo() {
+  const [play, setPlay] = useState(false);
+  const [ready, setReady] = useState(false);
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const conn = navigator.connection;
+    const saving = conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''));
+    if (reduce || saving) return undefined;
+
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(() => setPlay(true), { timeout: 2500 });
+      return () => window.cancelIdleCallback?.(id);
+    }
+    const t = setTimeout(() => setPlay(true), 1200);
+    return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!play || !el) return undefined;
+
+    el.muted = true;
+    const start = () => el.play().catch(() => {});
+    start();
+
+    if (!('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => (entry.isIntersecting ? start() : el.pause()),
+      { threshold: 0.05 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [play]);
+
+  return (
+    <div aria-hidden className="absolute inset-0 overflow-hidden bg-offwhite lg:bg-ink">
+      <img
+        src={HERO_POSTER}
+        alt=""
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+
+      {play && (
+        <video
+          ref={videoRef}
+          src={HERO_VIDEO}
+          poster={HERO_POSTER}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          onPlaying={() => setReady(true)}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
+            ready ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      )}
+
+      {/* Voile clair (mobile) */}
+      <div className="absolute inset-0 bg-gradient-to-b from-offwhite/90 via-offwhite/75 to-offwhite/85 lg:hidden" />
+
+      {/* Voile sombre allégé (ordinateur) */}
+      <div className="absolute inset-0 hidden bg-gradient-to-r from-ink/85 via-ink/55 to-ink/10 lg:block" />
+      <div className="absolute inset-x-0 bottom-0 hidden h-48 bg-gradient-to-t from-ink/60 to-transparent lg:block" />
+    </div>
+  );
+}
+
 export default function Hero({
   title,
   subtitle,
@@ -29,7 +113,9 @@ export default function Hero({
   const firstLine = title?.split(',')[0] || 'Votre bien';
 
   return (
-    <section className="relative overflow-hidden bg-ink pt-36 pb-40 md:pt-44 md:pb-56">
+    <section className="relative overflow-hidden bg-offwhite pt-36 pb-40 md:pt-44 md:pb-56 lg:bg-ink">
+
+      <HeroVideo />
 
       {/* Décoration lumineuse originale */}
       <motion.div
@@ -63,13 +149,13 @@ export default function Hero({
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
-            className="mb-7 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-brand-goldSoft"
+            className="mb-7 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-brand-redDark lg:text-brand-goldSoft"
           >
             <MapPin size={13} />
             BF Immo SARL · Dakar, Sénégal
           </motion.div>
 
-          <h1 className="font-sans text-[2.6rem] font-extrabold leading-[1.08] text-white sm:text-6xl lg:text-[3.6rem]">
+          <h1 className="font-sans text-[2.6rem] font-extrabold leading-[1.08] text-ink sm:text-6xl lg:text-[3.6rem] lg:text-white">
 
             <motion.span
               initial={{ opacity: 0, y: 24 }}
@@ -86,7 +172,7 @@ export default function Hero({
               transition={{ duration: 0.8, delay: 0.3 }}
               className="relative mt-1 inline-block"
             >
-              <span className="text-white">BF</span>{' '}
+              <span className="text-ink lg:text-white">BF</span>{' '}
               <span className="text-brand-red">IMMO</span>{' '}
               <span className="text-brand-gold">- Sénégal</span>
 
@@ -117,7 +203,7 @@ export default function Hero({
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.5 }}
-            className="mt-7 max-w-md text-[15.5px] font-light leading-relaxed text-white/65"
+            className="mt-7 max-w-md text-[15.5px] font-light leading-relaxed text-ink/75 lg:text-white/75"
           >
             {subtitle ||
               "Achat, location, gérance, vente, conseils, construction BTP et suivi de chantier — un seul interlocuteur, du plan au bien livré."}
@@ -138,7 +224,7 @@ export default function Hero({
               as="a"
               href="/biens"
               variant="ghost"
-              className="!border !border-white/25 !bg-white/5 !text-white backdrop-blur-sm"
+              className="!border !border-ink/70 !bg-transparent !text-ink backdrop-blur-sm lg:!border-white/25 lg:!bg-white/5 lg:!text-white"
             >
               Voir les biens
             </Button>
