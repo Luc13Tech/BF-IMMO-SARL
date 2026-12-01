@@ -1,5 +1,5 @@
 
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, MapPin } from 'lucide-react';
 import Button from '../ui/Button';
@@ -21,85 +21,28 @@ const roofDraw = {
   }),
 };
 
-const HERO_VIDEO = '/videos/bf-immo-hero.mp4';
-const HERO_POSTER = '/images/bf-immo-hero-poster.jpg';
+const HERO_IMAGE = '/images/bf-immo-hero.jpg';
 
 /**
- * Arrière-plan vidéo de l'accueil (design uniquement).
- * - la photo d'attente s'affiche tout de suite, la vidéo démarre ensuite (page déjà chargée)
- * - pas de vidéo si l'utilisateur a demandé moins d'animations ou active l'économie de données
- * - la vidéo se met en pause quand le bandeau n'est plus visible
- * - voile sombre léger (la vidéo reste nette et lumineuse), plus marqué derrière les textes
+ * Arrière-plan fixe de l'accueil (design uniquement) : une belle photo, sans animation,
+ * avec un voile sombre léger, plus marqué derrière le titre et le carrousel.
  */
-function HeroVideo() {
-  const [play, setPlay] = useState(false);
-  const [ready, setReady] = useState(false);
-  const videoRef = useRef(null);
-
-  useEffect(() => {
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const conn = navigator.connection;
-    const saving = conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''));
-    if (reduce || saving) return undefined;
-
-    if ('requestIdleCallback' in window) {
-      const id = window.requestIdleCallback(() => setPlay(true), { timeout: 2500 });
-      return () => window.cancelIdleCallback?.(id);
-    }
-    const t = setTimeout(() => setPlay(true), 1200);
-    return () => clearTimeout(t);
-  }, []);
-
-  useEffect(() => {
-    const el = videoRef.current;
-    if (!play || !el) return undefined;
-
-    el.muted = true;
-    const start = () => el.play().catch(() => {});
-    start();
-
-    if (!('IntersectionObserver' in window)) return undefined;
-    const io = new IntersectionObserver(
-      ([entry]) => (entry.isIntersecting ? start() : el.pause()),
-      { threshold: 0.05 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [play]);
-
+function HeroBackground() {
   return (
     <div aria-hidden className="absolute inset-0 overflow-hidden bg-ink">
       <img
-        src={HERO_POSTER}
+        src={HERO_IMAGE}
         alt=""
         fetchPriority="high"
         decoding="async"
-        className="absolute inset-0 h-full w-full object-cover"
+        className="absolute inset-0 h-full w-full object-cover object-[40%_center] lg:object-center"
       />
 
-      {play && (
-        <video
-          ref={videoRef}
-          src={HERO_VIDEO}
-          poster={HERO_POSTER}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          disablePictureInPicture
-          onPlaying={() => setReady(true)}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
-            ready ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
-      )}
-
-      {/* Voile léger (mobile / tablette) : plus marqué en haut (titre) et en bas (carrousel) */}
-      <div className="absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/25 to-ink/65 lg:hidden" />
+      {/* Voile léger (mobile / tablette) */}
+      <div className="absolute inset-0 bg-gradient-to-b from-ink/65 via-ink/35 to-ink/75 lg:hidden" />
 
       {/* Voile léger (ordinateur) : texte à gauche, carrousel à droite */}
-      <div className="absolute inset-0 hidden bg-gradient-to-r from-ink/70 via-ink/35 to-ink/40 lg:block" />
+      <div className="absolute inset-0 hidden bg-gradient-to-r from-ink/75 via-ink/40 to-ink/45 lg:block" />
       <div className="absolute inset-x-0 bottom-0 hidden h-40 bg-gradient-to-t from-ink/40 to-transparent lg:block" />
     </div>
   );
@@ -115,7 +58,7 @@ export default function Hero({
   return (
     <section className="relative overflow-hidden bg-ink pt-36 pb-40 md:pt-44 md:pb-56">
 
-      <HeroVideo />
+      <HeroBackground />
 
       {/* Décoration lumineuse originale */}
       <motion.div
