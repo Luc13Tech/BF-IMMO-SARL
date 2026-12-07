@@ -252,7 +252,7 @@ export function BarList({ items, color = '#B8923A', empty = 'Pas encore de donnÃ
 }
 
 /** Anneau : [{ label, value, color }] */
-export function Donut({ items, size = 150 }) {
+export function Donut({ items, size = 150, unit = 'visiteurs' }) {
   const total = items.reduce((s, i) => s + i.value, 0);
   const r = 52;
   const c = 2 * Math.PI * r;
@@ -287,7 +287,7 @@ export function Donut({ items, size = 150 }) {
           {fmt(total)}
         </text>
         <text x="70" y="86" textAnchor="middle" fontSize="9" fill="rgba(30,32,39,0.45)">
-          visiteurs
+          {unit}
         </text>
       </svg>
       <ul className="min-w-0 flex-1 space-y-2.5 text-sm">
