@@ -1,18 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Loader2, Trash2, Phone, Mail } from 'lucide-react';
+import { Loader2, Trash2, Phone, Mail, Search, Download } from 'lucide-react';
 import { getAllLeads, updateLeadStatus, deleteLead } from '../api/client';
+import { PageHeader } from './ui';
+import { downloadCsv, fmt, SERVICE_LABELS } from './labels';
 
 const SERVICES = [
   { value: '', label: 'Tous les services' },
-  { value: 'achat', label: 'Achat' },
-  { value: 'location', label: 'Location' },
-  { value: 'gerance', label: 'Gérance' },
-  { value: 'vente', label: 'Vente' },
-  { value: 'conseils', label: 'Conseils' },
-  { value: 'btp', label: 'Construction BTP' },
-  { value: 'suivi-chantier', label: 'Suivi de chantier' },
-  { value: 'contact', label: 'Contact général' },
+  ...Object.entries(SERVICE_LABELS).map(([value, label]) => ({ value, label })),
 ];
 
 const STATUS = [
@@ -22,10 +17,21 @@ const STATUS = [
   { value: 'archive', label: 'Archivé', color: 'bg-ink/10 text-ink/50' },
 ];
 
+function formatDateTime(iso) {
+  return new Date(iso).toLocaleDateString('fr-FR', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 export default function LeadsManager() {
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [q, setQ] = useState('');
 
   function load() {
     setLoading(true);
@@ -47,66 +53,132 @@ export default function LeadsManager() {
     setLeads((list) => list.filter((l) => l._id !== id));
   }
 
+  const counts = useMemo(() => {
+    const c = { '': leads.length };
+    STATUS.forEach((s) => {
+      c[s.value] = leads.filter((l) => l.status === s.value).length;
+    });
+    return c;
+  }, [leads]);
+
+  const visible = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return leads.filter((l) => {
+      if (statusFilter && l.status !== statusFilter) return false;
+      if (!needle) return true;
+      return [l.fullName, l.email, l.phone, l.message].some((v) =>
+        String(v || '').toLowerCase().includes(needle)
+      );
+    });
+  }, [leads, statusFilter, q]);
+
+  function exportCsv() {
+    downloadCsv('demandes-bf-immo.csv', [
+      ['Date', 'Service', 'Nom', 'Téléphone', 'E-mail', 'Statut', 'Message'],
+      ...visible.map((l) => [
+        formatDateTime(l.createdAt),
+        SERVICE_LABELS[l.service] || l.service,
+        l.fullName,
+        l.phone,
+        l.email,
+        STATUS.find((s) => s.value === l.status)?.label || l.status,
+        l.message,
+      ]),
+    ]);
+  }
+
   return (
     <div>
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div>
-          <h1 className="font-sans font-extrabold text-2xl sm:text-3xl text-ink">
-            Demandes reçues
-          </h1>
-          <p className="text-ink/55 font-light mt-2">{leads.length} demande(s)</p>
-        </div>
-        <select
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          className="px-4 py-2.5 rounded-xl border border-line text-sm outline-none focus:border-brand-gold"
-        >
-          {SERVICES.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
+      <PageHeader
+        title="Demandes reçues"
+        subtitle={`${fmt(counts.nouveau)} nouvelle(s) · ${fmt(leads.length)} demande(s) au total`}
+        actions={
+          <>
+            <select
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              aria-label="Filtrer par service"
+              className="rounded-xl border border-line bg-white px-4 py-2.5 text-sm outline-none focus:border-brand-gold"
+            >
+              {SERVICES.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={exportCsv}
+              disabled={!visible.length}
+              className="flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-40"
+            >
+              <Download size={14} /> Exporter (CSV)
+            </button>
+          </>
+        }
+      />
+
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap gap-2">
+          {[{ value: '', label: 'Toutes' }, ...STATUS].map((s) => (
+            <button
+              key={s.value}
+              type="button"
+              onClick={() => setStatusFilter(s.value)}
+              className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                statusFilter === s.value
+                  ? 'border-ink bg-ink text-white'
+                  : 'border-line bg-white text-ink/60 hover:text-ink'
+              }`}
+            >
+              {s.label} <span className="ml-1 opacity-60">{fmt(counts[s.value])}</span>
+            </button>
           ))}
-        </select>
+        </div>
+
+        <label className="relative ml-auto block w-full sm:w-72">
+          <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/35" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Rechercher (nom, téléphone, e-mail…)"
+            aria-label="Rechercher une demande"
+            className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-4 text-sm outline-none focus:border-brand-gold"
+          />
+        </label>
       </div>
 
       {loading ? (
-        <div className="py-16 flex justify-center">
+        <div className="flex justify-center py-16">
           <Loader2 className="animate-spin text-brand-gold" size={26} />
         </div>
-      ) : leads.length === 0 ? (
-        <p className="text-ink/50 font-light mt-10">Aucune demande pour ce filtre.</p>
+      ) : visible.length === 0 ? (
+        <p className="mt-10 font-light text-ink/50">Aucune demande pour ce filtre.</p>
       ) : (
-        <div className="space-y-4 mt-8">
-          {leads.map((lead, i) => (
+        <div className="mt-6 space-y-4">
+          {visible.map((lead, i) => (
             <motion.div
               key={lead._id}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: Math.min(i, 8) * 0.04 }}
-              className="bg-white rounded-[20px] p-6 shadow-soft"
+              className="rounded-[20px] border border-line/60 bg-white p-6 shadow-soft"
             >
               <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-[10.5px] uppercase tracking-wide text-brand-gold">
-                      {SERVICES.find((s) => s.value === lead.service)?.label || lead.service}
+                      {SERVICE_LABELS[lead.service] || lead.service}
                     </span>
-                    <span className="text-ink/30 text-xs">
-                      {new Date(lead.createdAt).toLocaleDateString('fr-FR', {
-                        day: '2-digit',
-                        month: 'short',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </span>
+                    <span className="text-xs text-ink/30">{formatDateTime(lead.createdAt)}</span>
                   </div>
-                  <p className="font-bold text-ink mt-1.5">{lead.fullName}</p>
-                  <div className="flex items-center gap-4 mt-1 text-ink/55 text-sm">
+                  <p className="mt-1.5 font-bold text-ink">{lead.fullName}</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink/55">
                     <a href={`tel:${lead.phone}`} className="flex items-center gap-1.5 hover:text-ink">
                       <Phone size={13} /> {lead.phone}
                     </a>
                     {lead.email && (
-                      <a href={`mailto:${lead.email}`} className="flex items-center gap-1.5 hover:text-ink">
+                      <a href={`mailto:${lead.email}`} className="flex items-center gap-1.5 break-all hover:text-ink">
                         <Mail size={13} /> {lead.email}
                       </a>
                     )}
@@ -117,7 +189,8 @@ export default function LeadsManager() {
                   <select
                     value={lead.status}
                     onChange={(e) => handleStatusChange(lead._id, e.target.value)}
-                    className={`text-xs font-semibold px-3 py-1.5 rounded-full border-0 outline-none ${
+                    aria-label="Statut de la demande"
+                    className={`rounded-full border-0 px-3 py-1.5 text-xs font-semibold outline-none ${
                       STATUS.find((s) => s.value === lead.status)?.color
                     }`}
                   >
@@ -129,15 +202,16 @@ export default function LeadsManager() {
                   </select>
                   <button
                     onClick={() => handleDelete(lead._id)}
-                    className="p-2 text-ink/30 hover:text-brand-red transition-colors"
+                    aria-label="Supprimer la demande"
+                    className="p-2 text-ink/30 transition-colors hover:text-brand-red"
                   >
                     <Trash2 size={15} />
                   </button>
                 </div>
               </div>
 
-              {(lead.data && Object.keys(lead.data).length > 0) && (
-                <div className="mt-4 pt-4 border-t border-line flex flex-wrap gap-x-6 gap-y-1.5">
+              {lead.data && Object.keys(lead.data).length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1.5 border-t border-line pt-4">
                   {Object.entries(lead.data).map(([key, value]) => (
                     <span key={key} className="text-xs text-ink/55">
                       <span className="font-mono text-ink/35">{key} :</span> {String(value)}
@@ -147,7 +221,7 @@ export default function LeadsManager() {
               )}
 
               {lead.message && (
-                <p className="mt-3 text-sm text-ink/65 font-light italic">« {lead.message} »</p>
+                <p className="mt-3 text-sm font-light italic text-ink/65">« {lead.message} »</p>
               )}
             </motion.div>
           ))}

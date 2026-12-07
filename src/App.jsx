@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
 import FloatingButtons from './components/layout/FloatingButtons';
@@ -17,6 +17,7 @@ import Register from './pages/Register';
 import Account from './pages/Account';
 import RequireUser from './components/ui/RequireUser';
 import { getContent } from './api/client';
+import { trackPage } from './utils/analytics';
 
 import AdminLogin from './admin/AdminLogin';
 import AdminLayout from './admin/AdminLayout';
@@ -27,11 +28,18 @@ import LeadsManager from './admin/LeadsManager';
 import ContentManager from './admin/ContentManager';
 import AIKnowledgeManager from './admin/AIKnowledgeManager';
 import AuditLogManager from './admin/AuditLogManager';
+import UsersManager from './admin/UsersManager';
 import ProtectedRoute from './admin/ProtectedRoute';
 import RequireRole from './components/ui/RequireRole';
 
 function PublicLayout({ content }) {
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  // Statistiques de l'administration : une page vue par changement de page
+  useEffect(() => {
+    trackPage(pathname);
+  }, [pathname]);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -94,6 +102,7 @@ export default function App() {
         <Route path="services" element={<ServicesManager />} />
         <Route path="biens" element={<PropertiesManager />} />
         <Route path="demandes" element={<LeadsManager />} />
+        <Route path="utilisateurs" element={<UsersManager />} />
         <Route path="contenu" element={<ContentManager />} />
         <Route path="assistant" element={<AIKnowledgeManager />} />
         <Route
