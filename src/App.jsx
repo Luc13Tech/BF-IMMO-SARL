@@ -16,7 +16,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Account from './pages/Account';
 import RequireUser from './components/ui/RequireUser';
-import { getContent } from './api/client';
+import { getContent, DATA_UPDATED_EVENT } from './api/client';
 import { trackPage } from './utils/analytics';
 
 import AdminLogin from './admin/AdminLogin';
@@ -36,6 +36,26 @@ import RequireRole from './components/ui/RequireRole';
 function PublicLayout({ content }) {
   const [assistantOpen, setAssistantOpen] = useState(false);
   const { pathname } = useLocation();
+  const [dataVersion, setDataVersion] = useState(0);
+
+  // Quand le serveur renvoie des données plus récentes que celles affichées
+  // depuis la mémoire du navigateur, les pages de consultation se rafraîchissent
+  // toutes seules (jamais les pages avec formulaire : Contact, Connexion…).
+  useEffect(() => {
+    let timer;
+    const refreshable = ['/', '/biens', '/galerie-video', '/a-propos'];
+    const onUpdate = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (refreshable.includes(window.location.pathname)) setDataVersion((v) => v + 1);
+      }, 400);
+    };
+    window.addEventListener(DATA_UPDATED_EVENT, onUpdate);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener(DATA_UPDATED_EVENT, onUpdate);
+    };
+  }, []);
 
   // Statistiques de l'administration : une page vue par changement de page
   useEffect(() => {
@@ -47,7 +67,7 @@ function PublicLayout({ content }) {
       <Header />
 
       <main className="flex-1">
-        <Routes>
+        <Routes key={dataVersion}>
           <Route path="/" element={<Home />} />
           <Route path="/services/:slug" element={<ServicePage />} />
           <Route path="/biens" element={<Properties />} />
@@ -84,7 +104,10 @@ export default function App() {
   const [content, setContent] = useState({});
 
   useEffect(() => {
-    getContent().then(setContent).catch(() => {});
+    const load = () => getContent().then(setContent).catch(() => {});
+    load();
+    window.addEventListener(DATA_UPDATED_EVENT, load);
+    return () => window.removeEventListener(DATA_UPDATED_EVENT, load);
   }, []);
 
   return (

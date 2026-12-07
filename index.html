@@ -12,6 +12,14 @@
     content="BF IMMO SARL — Achat, location, gérance, vente, conseils, construction BTP et suivi de chantier à Dakar, Sénégal."
   />
 
+  <!-- Réveille le serveur dès l'ouverture du site, avant même le chargement du reste -->
+  <link rel="preconnect" href="https://backend-bf-immo-sarl.onrender.com" crossorigin />
+  <script>
+    try {
+      fetch('https://backend-bf-immo-sarl.onrender.com/api/health', { mode: 'no-cors', cache: 'no-store', keepalive: true }).catch(function () {});
+    } catch (e) {}
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 

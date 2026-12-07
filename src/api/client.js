@@ -13,21 +13,85 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// ===== Public =====
-export const getServices = () => api.get('/services').then((r) => r.data.data);
-export const getService = (slug) => api.get(`/services/${slug}`).then((r) => r.data.data);
+// ===== Affichage instantané (cache « stale-while-revalidate ») =====
+// Le serveur gratuit peut mettre plusieurs secondes à se réveiller. Pour que le
+// site s'affiche tout de suite : si une version de la page est déjà enregistrée
+// dans le navigateur, on l'affiche immédiatement, puis on la met à jour en
+// arrière-plan. Les données ne sont jamais modifiées, seulement mises en mémoire.
+const PUB_PREFIX = 'bfimmo_pub_';
+export const DATA_UPDATED_EVENT = 'bfimmo:data-updated';
 
-export const getProperties = (params = {}) => api.get('/properties', { params }).then((r) => r.data.data);
+function readPub(key) {
+  try {
+    const raw = window.localStorage.getItem(PUB_PREFIX + key);
+    if (!raw) return undefined;
+    const parsed = JSON.parse(raw);
+    return parsed && 'data' in parsed ? parsed : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function swr(key, fetcher) {
+  const cached = readPub(key);
+  const fresh = fetcher().then((data) => {
+    try {
+      const next = JSON.stringify({ data, savedAt: Date.now() });
+      window.localStorage.setItem(PUB_PREFIX + key, next);
+      // Données différentes de celles affichées : on prévient l'application.
+      if (cached && JSON.stringify(cached.data) !== JSON.stringify(data)) {
+        window.dispatchEvent(new CustomEvent(DATA_UPDATED_EVENT, { detail: key }));
+      }
+    } catch {
+      // stockage plein ou indisponible : sans conséquence
+    }
+    return data;
+  });
+
+  if (cached) {
+    fresh.catch(() => {}); // une erreur réseau ne casse pas l'affichage du cache
+    return Promise.resolve(cached.data);
+  }
+  return fresh;
+}
+
+/** Vide la mémoire du site public (après une modification dans l'administration). */
+export function clearPublicCache() {
+  try {
+    Object.keys(window.localStorage)
+      .filter((k) => k.startsWith(PUB_PREFIX))
+      .forEach((k) => window.localStorage.removeItem(k));
+  } catch {
+    // ignoré
+  }
+}
+
+// Toute modification faite depuis l'admin invalide la mémoire locale
+api.interceptors.response.use((response) => {
+  const method = (response.config?.method || 'get').toLowerCase();
+  const url = response.config?.url || '';
+  if (method !== 'get' && !url.startsWith('/visits') && !url.startsWith('/analytics')) clearPublicCache();
+  return response;
+});
+
+// ===== Public =====
+export const getServices = () => swr('services', () => api.get('/services').then((r) => r.data.data));
+export const getService = (slug) =>
+  swr(`service:${slug}`, () => api.get(`/services/${slug}`).then((r) => r.data.data));
+
+export const getProperties = (params = {}) =>
+  swr(`properties:${JSON.stringify(params)}`, () => api.get('/properties', { params }).then((r) => r.data.data));
 // Accepte aussi bien un slug lisible (/biens/villa-4-pieces-abc12) qu'un
 // ancien ID Mongo — le backend gère les deux de façon transparente.
-export const getProperty = (idOrSlug) => api.get(`/properties/${idOrSlug}`).then((r) => r.data.data);
+export const getProperty = (idOrSlug) =>
+  swr(`property:${idOrSlug}`, () => api.get(`/properties/${idOrSlug}`).then((r) => r.data.data));
 
-export const getContent = () => api.get('/content').then((r) => r.data.data);
+export const getContent = () => swr('content', () => api.get('/content').then((r) => r.data.data));
 
 export const submitLead = (service, payload) => api.post(`/leads/${service}`, payload).then((r) => r.data);
 
 // ===== Assistant IA — FAQ par mots-clés (aucune clé API) =====
-export const getFaqs = () => api.get('/ai-assistant/faqs').then((r) => r.data.data);
+export const getFaqs = () => swr('faqs', () => api.get('/ai-assistant/faqs').then((r) => r.data.data));
 
 // ===== Admin =====
 export const login = (email, password) => api.post('/auth/login', { email, password }).then((r) => r.data);
