@@ -22,6 +22,7 @@ import { trackPage } from './utils/analytics';
 import AdminLogin from './admin/AdminLogin';
 import AdminLayout from './admin/AdminLayout';
 import AdminDashboard from './admin/AdminDashboard';
+import AdminStats from './admin/AdminStats';
 import ServicesManager from './admin/ServicesManager';
 import PropertiesManager from './admin/PropertiesManager';
 import LeadsManager from './admin/LeadsManager';
@@ -99,6 +100,7 @@ export default function App() {
         }
       >
         <Route index element={<AdminDashboard />} />
+        <Route path="statistiques" element={<AdminStats />} />
         <Route path="services" element={<ServicesManager />} />
         <Route path="biens" element={<PropertiesManager />} />
         <Route path="demandes" element={<LeadsManager />} />

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Loader2, Trash2, Phone, Mail, Search, Download } from 'lucide-react';
 import { getAllLeads, updateLeadStatus, deleteLead } from '../api/client';
-import { PageHeader } from './ui';
+import { PageHeader, Skeleton } from './ui';
 import { downloadCsv, fmt, SERVICE_LABELS } from './labels';
 
 const SERVICES = [
@@ -149,8 +149,10 @@ export default function LeadsManager() {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16">
-          <Loader2 className="animate-spin text-brand-gold" size={26} />
+        <div className="mt-6 space-y-3" role="status" aria-label="Chargement">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-20 rounded-[18px]" />
+          ))}
         </div>
       ) : visible.length === 0 ? (
         <p className="mt-10 font-light text-ink/50">Aucune demande pour ce filtre.</p>

@@ -20,3 +20,26 @@ scroll-behavior: auto !important;
 }
 
 .container-bf { @apply max-w-7xl mx-auto px-5 sm:px-8; }
+
+/* ===== Administration : finitions (affichage uniquement) ===== */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+:where(.admin-skin) :is(input, select, textarea) {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+:where(.admin-skin) :is(input:not([type='checkbox']):not([type='radio']), select, textarea):focus {
+  box-shadow: 0 0 0 4px rgba(184, 146, 58, 0.16);
+}
+:where(.admin-skin) ::selection {
+  background: rgba(184, 146, 58, 0.28);
+}
+:where(.admin-skin) * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(30, 32, 39, 0.2) transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.admin-skin) * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

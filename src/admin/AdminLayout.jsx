@@ -7,6 +7,7 @@ import {
   Building2,
   Inbox,
   Users,
+  BarChart3,
   FileText,
   Bot,
   ShieldCheck,
@@ -17,13 +18,17 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { adminLogout } from '../api/client';
+import { ToastProvider } from './ui';
 import logo from '../assets/images/logo.png';
 
 // Menu rangé par sections. Mêmes pages qu'avant + « Utilisateurs ».
 const SECTIONS = [
   {
     title: 'Pilotage',
-    items: [{ to: '/admin', label: 'Tableau de bord', icon: LayoutDashboard, end: true }],
+    items: [
+      { to: '/admin', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
+      { to: '/admin/statistiques', label: 'Statistiques', icon: BarChart3 },
+    ],
   },
   {
     title: 'Catalogue',
@@ -85,6 +90,14 @@ export default function AdminLayout() {
   }
 
   const initial = (admin?.email || 'A').trim().charAt(0).toUpperCase();
+
+  // Barre du bas (téléphone) : les 4 pages les plus utilisées + le menu complet
+  const BOTTOM = [
+    { to: '/admin', label: 'Accueil', icon: LayoutDashboard, end: true },
+    { to: '/admin/statistiques', label: 'Stats', icon: BarChart3 },
+    { to: '/admin/biens', label: 'Biens', icon: Building2 },
+    { to: '/admin/demandes', label: 'Demandes', icon: Inbox },
+  ];
 
   const SidebarContent = (
     <>
@@ -159,7 +172,8 @@ export default function AdminLayout() {
   );
 
   return (
-    <div className="flex min-h-screen bg-offwhite">
+    <ToastProvider>
+    <div className="admin-skin flex min-h-screen bg-[#F4F1EA]">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-gradient-to-b from-ink to-[#15161b] lg:flex">
         {SidebarContent}
       </aside>
@@ -195,7 +209,7 @@ export default function AdminLayout() {
       </AnimatePresence>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line/60 bg-offwhite/85 px-5 py-3.5 backdrop-blur-md sm:px-8">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line/60 bg-[#F4F1EA]/85 px-5 py-3.5 backdrop-blur-md sm:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               onClick={() => setMobileOpen(true)}
@@ -212,20 +226,66 @@ export default function AdminLayout() {
             </p>
           </div>
 
-          <a
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-ink/70 transition-colors hover:text-ink"
-          >
-            Voir le site <ExternalLink size={12} />
-          </a>
+          <div className="flex shrink-0 items-center gap-3">
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-ink/70 transition-colors hover:text-ink"
+            >
+              Voir le site <ExternalLink size={12} />
+            </a>
+            <span className="hidden items-center gap-2.5 sm:flex">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-sm font-bold text-brand-goldSoft">
+                {initial}
+              </span>
+              <span className="hidden max-w-[14rem] truncate text-sm font-medium text-ink/70 xl:block">{admin?.email}</span>
+            </span>
+          </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1280px] p-5 sm:p-8 lg:p-10">
-          <Outlet />
+        <main className="mx-auto w-full max-w-[1280px] p-5 pb-28 sm:p-8 sm:pb-28 lg:p-10 lg:pb-10">
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Outlet />
+          </motion.div>
         </main>
       </div>
+
+      {/* Barre de navigation du bas (téléphone et petite tablette) */}
+      <nav
+        aria-label="Navigation rapide"
+        className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-around rounded-[22px] bg-ink/95 px-2 py-2 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.5)] backdrop-blur-md lg:hidden"
+      >
+        {BOTTOM.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            className={({ isActive }) =>
+              `flex min-w-[3.6rem] flex-col items-center gap-1 rounded-2xl px-3 py-1.5 text-[10.5px] font-semibold transition-colors ${
+                isActive ? 'bg-white/12 text-brand-goldSoft' : 'text-white/55'
+              }`
+            }
+          >
+            <item.icon size={19} />
+            {item.label}
+          </NavLink>
+        ))}
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          className="flex min-w-[3.6rem] flex-col items-center gap-1 rounded-2xl px-3 py-1.5 text-[10.5px] font-semibold text-white/55"
+        >
+          <Menu size={19} />
+          Menu
+        </button>
+      </nav>
     </div>
+    </ToastProvider>
   );
 }

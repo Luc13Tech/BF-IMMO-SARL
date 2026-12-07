@@ -1,11 +1,28 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Loader2, Trash2, X, ImagePlus, Save, Pencil, Film } from 'lucide-react';
+import { Plus, Loader2, Trash2, X, ImagePlus, Save, Pencil, Film, MapPin, BedDouble, Ruler, Image as ImageIcon, Building2 } from 'lucide-react';
 import {
   getAllPropertiesAdmin, createProperty, updateProperty, deleteProperty,
   uploadMultipleImages, deleteImage, deleteVideoAsset,
 } from '../api/client';
 import PropertyVideosField from './PropertyVideosField';
+import { PageHeader, SearchBox, Chip, MiniStat, SkeletonGrid, EmptyState, useToast } from './ui';
+import { LISTING_LABELS, canonicalListing } from '../utils/propertyLabels';
+
+const STATUS_STYLES = {
+  disponible: 'bg-emerald-500 text-white',
+  nouveau: 'bg-brand-gold text-white',
+  sous_offre: 'bg-amber-500 text-white',
+  loue: 'bg-ink text-white',
+  vendu: 'bg-brand-red text-white',
+};
+const STATUS_LABELS = {
+  disponible: 'Disponible',
+  nouveau: 'Nouveau',
+  sous_offre: 'Sous offre',
+  loue: 'Loué',
+  vendu: 'Vendu',
+};
 
 // Types de biens existants et nouveaux types autorisés par le backend.
 const TYPE_OPTIONS = [
@@ -442,6 +459,10 @@ export default function PropertiesManager() {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(null);
   const [mediaFilter, setMediaFilter] = useState('');
+  const [query, setQuery] = useState('');
+  const [listingFilter, setListingFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const toast = useToast();
 
   function load() {
     setLoading(true);
@@ -450,7 +471,7 @@ export default function PropertiesManager() {
       .then(setProperties)
       .catch((err) => {
         console.error('Erreur de chargement des biens :', err);
-        alert('Impossible de charger les biens immobiliers.');
+        toast.error('Impossible de charger les biens immobiliers.');
       })
       .finally(() => setLoading(false));
   }
@@ -470,6 +491,7 @@ export default function PropertiesManager() {
         ? [updated, ...list]
         : list.map((p) => (p._id === updated._id ? updated : p))
     );
+    toast.success(isNew ? 'Bien ajouté.' : 'Modifications enregistrées.');
   }
 
   async function handleDelete(id) {
@@ -478,14 +500,19 @@ export default function PropertiesManager() {
     try {
       await deleteProperty(id);
       setProperties((list) => list.filter((p) => p._id !== id));
+      toast.success('Bien supprimé.');
     } catch (err) {
-      alert(err?.response?.data?.message || 'Impossible de supprimer ce bien.');
+      toast.error(err?.response?.data?.message || 'Impossible de supprimer ce bien.');
     }
   }
 
+  const q = query.trim().toLowerCase();
   const visibleProperties = properties.filter((p) => {
     const photos = Array.isArray(p.images) && p.images.length > 0;
     const vids = Array.isArray(p.videos) && p.videos.length > 0;
+    if (q && !`${p.title || ''} ${p.location || ''}`.toLowerCase().includes(q)) return false;
+    if (listingFilter && canonicalListing(p.listingType) !== listingFilter) return false;
+    if (statusFilter && p.status !== statusFilter) return false;
     switch (mediaFilter) {
       case 'videos': return vids;
       case 'videos_only': return vids && !photos;
@@ -495,107 +522,166 @@ export default function PropertiesManager() {
     }
   });
 
+  const total = properties.length;
+  const forSale = properties.filter((p) => canonicalListing(p.listingType) === 'vente').length;
+  const forRent = properties.filter((p) => String(canonicalListing(p.listingType)).startsWith('location')).length;
+  const available = properties.filter((p) => p.status === 'disponible' || p.status === 'nouveau').length;
+  const withVideo = properties.filter((p) => Array.isArray(p.videos) && p.videos.length > 0).length;
+  const filtersActive = Boolean(q || listingFilter || statusFilter || mediaFilter);
+
   return (
     <div>
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div>
-          <h1 className="font-sans font-extrabold text-2xl sm:text-3xl text-ink">
-            Biens immobiliers
-          </h1>
-          <p className="text-ink/55 font-light mt-2">
-            {properties.length} bien(s) — ajoutez des photos et des vidéos directement depuis votre galerie.
-          </p>
+      <PageHeader
+        title="Biens immobiliers"
+        subtitle="Ajoutez des photos et des vidéos directement depuis votre galerie."
+        actions={
+          <motion.button
+            type="button"
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={() => setEditing({ ...EMPTY, images: [], videos: [] })}
+            className="flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white shadow-soft"
+          >
+            <Plus size={16} /> Ajouter un bien
+          </motion.button>
+        }
+      />
+
+      {!loading && (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          <MiniStat label="Biens au total" value={total} />
+          <MiniStat label="À vendre" value={forSale} tone="gold" />
+          <MiniStat label="À louer" value={forRent} tone="gold" />
+          <MiniStat label="Disponibles" value={available} tone="green" />
+          <MiniStat label="Avec vidéo" value={withVideo} tone="red" />
         </div>
+      )}
 
-        <motion.button
-          type="button"
-          whileHover={{ y: -2 }}
-          whileTap={{ scale: 0.97 }}
-          onClick={() => setEditing({ ...EMPTY, images: [], videos: [] })}
-          className="flex items-center gap-2 bg-ink text-white text-sm font-semibold px-5 py-3 rounded-full"
-        >
-          <Plus size={16} /> Ajouter un bien
-        </motion.button>
-      </div>
-
-      <div className="mt-6">
-        <select
-          value={mediaFilter}
-          onChange={(e) => setMediaFilter(e.target.value)}
-          aria-label="Filtrer par médias"
-          className="px-4 py-2.5 rounded-xl border border-line bg-white text-sm outline-none focus:border-brand-gold"
-        >
-          <option value="">Tous les biens</option>
-          <option value="videos">Avec vidéo</option>
-          <option value="videos_only">Vidéo uniquement (sans photo)</option>
-          <option value="photos_only">Photos uniquement (sans vidéo)</option>
-          <option value="none">Sans photo ni vidéo</option>
-        </select>
+      <div className="mt-6 space-y-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <SearchBox value={query} onChange={setQuery} placeholder="Rechercher un bien ou un quartier…" className="min-w-[14rem] flex-1 sm:max-w-sm" />
+          <select
+            value={mediaFilter}
+            onChange={(e) => setMediaFilter(e.target.value)}
+            aria-label="Filtrer par médias"
+            className="rounded-xl border border-line bg-white px-4 py-2.5 text-sm outline-none focus:border-brand-gold"
+          >
+            <option value="">Tous les biens</option>
+            <option value="videos">Avec vidéo</option>
+            <option value="videos_only">Vidéo uniquement (sans photo)</option>
+            <option value="photos_only">Photos uniquement (sans vidéo)</option>
+            <option value="none">Sans photo ni vidéo</option>
+          </select>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Chip active={!listingFilter} onClick={() => setListingFilter('')}>Tous</Chip>
+          <Chip active={listingFilter === 'vente'} onClick={() => setListingFilter('vente')}>Vente</Chip>
+          <Chip active={listingFilter === 'location'} onClick={() => setListingFilter('location')}>Location</Chip>
+          <span className="mx-1 hidden h-6 w-px self-center bg-line sm:block" />
+          <Chip active={!statusFilter} onClick={() => setStatusFilter('')}>Toutes disponibilités</Chip>
+          {Object.entries(STATUS_LABELS).map(([value, label]) => (
+            <Chip key={value} active={statusFilter === value} onClick={() => setStatusFilter(statusFilter === value ? '' : value)}>
+              {label}
+            </Chip>
+          ))}
+        </div>
       </div>
 
       {loading ? (
-        <div className="py-16 flex justify-center">
-          <Loader2 className="animate-spin text-brand-gold" size={26} />
+        <div className="mt-8">
+          <SkeletonGrid count={6} cardClass="h-72" />
+        </div>
+      ) : visibleProperties.length === 0 ? (
+        <div className="mt-8">
+          <EmptyState>
+            {filtersActive ? 'Aucun bien ne correspond à ces filtres.' : 'Aucun bien pour le moment. Ajoutez le premier avec le bouton ci-dessus.'}
+          </EmptyState>
         </div>
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-8">
-          {visibleProperties.map((p) => (
-            <motion.div
-              key={p._id}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-[20px] overflow-hidden shadow-soft"
-            >
-              <div className="h-36 bg-gradient-to-br from-ink-soft to-ink relative">
-                {(p.images?.[0]?.url || p.videos?.[0]?.thumbnail) && (
-                  <img
-                    src={p.images?.[0]?.url || p.videos?.[0]?.thumbnail}
-                    alt=""
-                    className="w-full h-full object-cover"
-                  />
-                )}
-                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 text-[10px] font-mono uppercase">
-                  {p.status}
-                </span>
-                <span className="absolute bottom-3 left-3 flex items-center gap-1.5">
-                  <span className="px-2.5 py-1 rounded-full bg-ink/75 text-white text-[10px] font-mono">
-                    {(p.images?.length || 0)} photo{(p.images?.length || 0) > 1 ? 's' : ''}
-                  </span>
-                  {p.videos?.length > 0 && (
-                    <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-red text-white text-[10px] font-mono">
-                      <Film size={10} /> {p.videos.length} vidéo{p.videos.length > 1 ? 's' : ''}
-                    </span>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {visibleProperties.map((p, i) => {
+            const cover = p.images?.[0]?.url || p.videos?.[0]?.thumbnail;
+            const photoCount = p.images?.length || 0;
+            return (
+              <motion.div
+                key={p._id}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: Math.min(i, 9) * 0.04 }}
+                className="group overflow-hidden rounded-[22px] border border-line/50 bg-white shadow-soft transition-shadow hover:shadow-[0_18px_40px_-18px_rgba(30,32,39,0.35)]"
+              >
+                <div className="relative h-44 overflow-hidden bg-gradient-to-br from-ink-soft to-ink">
+                  {cover ? (
+                    <img
+                      src={cover}
+                      alt=""
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-white/25">
+                      <Building2 size={40} />
+                    </div>
                   )}
-                </span>
-              </div>
-
-              <div className="p-5">
-                <p className="font-bold text-ink text-sm">{p.title}</p>
-                <p className="text-ink/50 text-xs font-mono mt-1">{p.location}</p>
-                <p className="text-brand-gold font-bold text-sm mt-2">
-                  {formatPrice(p.price)}
-                </p>
-
-                <div className="flex items-center gap-2 mt-4">
-                  <button
-                    type="button"
-                    onClick={() => setEditing(p)}
-                    className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-full border border-line text-xs font-semibold text-ink hover:border-brand-gold transition-colors"
-                  >
-                    <Pencil size={13} /> Modifier
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(p._id)}
-                    aria-label="Supprimer le bien"
-                    className="p-2 rounded-full border border-line text-ink/40 hover:text-brand-red hover:border-brand-red transition-colors"
-                  >
-                    <Trash2 size={14} />
-                  </button>
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-ink/70 to-transparent" />
+                  <span className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-bold shadow ${STATUS_STYLES[p.status] || 'bg-white text-ink'}`}>
+                    {STATUS_LABELS[p.status] || p.status}
+                  </span>
+                  <span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-ink shadow">
+                    {LISTING_LABELS[p.listingType] || p.listingType}
+                  </span>
+                  <span className="absolute bottom-3 left-3 flex items-center gap-1.5">
+                    <span className="flex items-center gap-1 rounded-full bg-ink/75 px-2.5 py-1 text-[10.5px] font-semibold text-white backdrop-blur">
+                      <ImageIcon size={10} /> {photoCount}
+                    </span>
+                    {p.videos?.length > 0 && (
+                      <span className="flex items-center gap-1 rounded-full bg-brand-red px-2.5 py-1 text-[10.5px] font-semibold text-white">
+                        <Film size={10} /> {p.videos.length}
+                      </span>
+                    )}
+                  </span>
                 </div>
-              </div>
-            </motion.div>
-          ))}
+
+                <div className="p-5">
+                  <p className="line-clamp-2 text-[15px] font-bold leading-snug text-ink">{p.title}</p>
+                  <p className="mt-1.5 flex items-center gap-1 text-xs font-light text-ink/55">
+                    <MapPin size={12} className="shrink-0 text-brand-gold" />
+                    <span className="truncate">{p.location}</span>
+                  </p>
+                  <p className="mt-3 font-sans text-base font-extrabold text-brand-gold">{formatPrice(p.price)}</p>
+
+                  {(p.bedrooms > 0 || p.surface > 0) && (
+                    <p className="mt-2 flex items-center gap-4 text-xs text-ink/50">
+                      {p.bedrooms > 0 && (
+                        <span className="flex items-center gap-1"><BedDouble size={13} /> {p.bedrooms} ch.</span>
+                      )}
+                      {p.surface > 0 && (
+                        <span className="flex items-center gap-1"><Ruler size={13} /> {p.surface} m²</span>
+                      )}
+                    </p>
+                  )}
+
+                  <div className="mt-4 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setEditing(p)}
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-line py-2.5 text-xs font-semibold text-ink transition-colors hover:border-brand-gold hover:text-brand-gold"
+                    >
+                      <Pencil size={13} /> Modifier
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(p._id)}
+                      aria-label="Supprimer le bien"
+                      className="rounded-full border border-line p-2.5 text-ink/40 transition-colors hover:border-brand-red hover:text-brand-red"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
         </div>
       )}
 

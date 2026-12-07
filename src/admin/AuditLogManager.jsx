@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Loader2, ShieldCheck, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getAuditLogs } from '../api/client';
+import { PageHeader, Skeleton } from './ui';
 
 const ACTIONS = [
   { value: '', label: 'Toutes les actions' },
@@ -52,22 +53,18 @@ export default function AuditLogManager() {
 
   return (
     <div>
-      <div className="flex items-center gap-3">
-        <span className="w-11 h-11 rounded-full bg-ink flex items-center justify-center">
-          <ShieldCheck size={18} className="text-brand-goldSoft" />
-        </span>
-        <div>
-          <h1 className="font-sans font-extrabold text-2xl sm:text-3xl text-ink">
-            Journal de surveillance
-          </h1>
-          <p className="text-ink/55 font-light text-sm mt-1">
-            {pagination.total} action(s) enregistrée(s) — réservé au superadmin.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Journal de surveillance"
+        subtitle={`${pagination.total} action(s) enregistrée(s) — réservé au superadmin.`}
+        actions={
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink">
+            <ShieldCheck size={18} className="text-brand-goldSoft" />
+          </span>
+        }
+      />
 
       {/* Filtres */}
-      <div className="flex flex-wrap gap-3 mt-8">
+      <div className="flex flex-wrap gap-3">
         <select
           value={filters.action}
           onChange={(e) => {
@@ -105,8 +102,10 @@ export default function AuditLogManager() {
 
       {/* Tableau */}
       {loading ? (
-        <div className="py-16 flex justify-center">
-          <Loader2 className="animate-spin text-brand-gold" size={26} />
+        <div className="mt-8 space-y-3" role="status" aria-label="Chargement">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-20 rounded-[18px]" />
+          ))}
         </div>
       ) : logs.length === 0 ? (
         <p className="text-ink/50 font-light mt-10">Aucune action enregistrée pour ces filtres.</p>
@@ -118,7 +117,7 @@ export default function AuditLogManager() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: Math.min(i, 8) * 0.03 }}
-              className="bg-white rounded-[18px] p-5 shadow-soft flex flex-wrap items-start justify-between gap-4"
+              className="flex flex-wrap items-start justify-between gap-4 rounded-[18px] border border-line/50 bg-white p-5 shadow-soft"
             >
               <div>
                 <div className="flex items-center gap-2 flex-wrap">

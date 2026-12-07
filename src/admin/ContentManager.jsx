@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Loader2, Save, Check } from 'lucide-react';
 import { getAllContentAdmin, bulkUpdateContent } from '../api/client';
+import { PageHeader, SkeletonGrid, useToast } from './ui';
 
 const SECTIONS_ORDER = ['accueil', 'a_propos', 'contact', 'legal', 'general'];
 const SECTION_LABELS = {
@@ -17,6 +18,7 @@ export default function ContentManager() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const toast = useToast();
 
   useEffect(() => {
     getAllContentAdmin()
@@ -33,14 +35,22 @@ export default function ContentManager() {
     try {
       await bulkUpdateContent(items);
       setSaved(true);
+      toast.success('Tous les textes ont été enregistrés.');
       setTimeout(() => setSaved(false), 2000);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "L'enregistrement a échoué.");
     } finally {
       setSaving(false);
     }
   }
 
   if (loading) {
-    return <Loader2 className="animate-spin text-brand-gold" size={26} />;
+    return (
+      <div>
+        <PageHeader title="Contenu du site" subtitle="Chargement…" />
+        <SkeletonGrid count={2} className="grid-cols-1" cardClass="h-48" />
+      </div>
+    );
   }
 
   const grouped = SECTIONS_ORDER.map((section) => ({
@@ -50,15 +60,10 @@ export default function ContentManager() {
 
   return (
     <div>
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div>
-          <h1 className="font-sans font-extrabold text-2xl sm:text-3xl text-ink">
-            Contenu du site
-          </h1>
-          <p className="text-ink/55 font-light mt-2">
-            Modifiez ici tous les textes affichés sur la plateforme publique.
-          </p>
-        </div>
+      <PageHeader
+        title="Contenu du site"
+        subtitle="Modifiez ici tous les textes affichés sur la plateforme publique."
+        actions={
         <motion.button
           onClick={handleSaveAll}
           disabled={saving}
@@ -75,15 +80,16 @@ export default function ContentManager() {
           )}
           {saved ? 'Enregistré' : 'Tout enregistrer'}
         </motion.button>
-      </div>
+        }
+      />
 
-      <div className="space-y-8 mt-8">
+      <div className="space-y-8">
         {grouped.map((group) => (
           <div key={group.section}>
             <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-brand-gold mb-3">
               {SECTION_LABELS[group.section] || group.section}
             </h2>
-            <div className="bg-white rounded-[20px] shadow-soft divide-y divide-line">
+            <div className="divide-y divide-line rounded-[20px] border border-line/50 bg-white shadow-soft">
               {group.items.map((item) => (
                 <div key={item.key} className="p-5">
                   <label className="block text-xs font-mono text-ink/40 mb-2">

@@ -2,15 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence, Reorder } from 'framer-motion';
 import { GripVertical, Save, Loader2, Check, Plus, Trash2 } from 'lucide-react';
 import { getAllServicesAdmin, updateService, reorderServices } from '../api/client';
+import { PageHeader, SkeletonGrid, useToast } from './ui';
 
 function FieldEditor({ field, onChange, onRemove }) {
   return (
-    <div className="flex items-center gap-2 bg-offwhite rounded-xl p-3">
+    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-offwhite p-3">
       <input
         value={field.label}
         onChange={(e) => onChange({ ...field, label: e.target.value })}
         placeholder="Libellé du champ"
-        className="flex-1 px-3 py-2 rounded-lg border border-line text-sm outline-none focus:border-brand-gold"
+        className="min-w-0 flex-1 basis-40 px-3 py-2 rounded-lg border border-line text-sm outline-none focus:border-brand-gold"
       />
       <select
         value={field.type}
@@ -34,6 +35,7 @@ function ServiceEditor({ service, onSaved }) {
   const [draft, setDraft] = useState(service);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const toast = useToast();
 
   useEffect(() => setDraft(service), [service]);
 
@@ -60,14 +62,17 @@ function ServiceEditor({ service, onSaved }) {
       const updated = await updateService(draft._id, draft);
       onSaved(updated);
       setSaved(true);
+      toast.success(`« ${draft.name} » enregistré.`);
       setTimeout(() => setSaved(false), 1800);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "L'enregistrement a échoué.");
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <div className="bg-white rounded-[22px] p-6 shadow-soft space-y-4">
+    <div className="space-y-4 rounded-[22px] border border-line/50 bg-white p-6 shadow-soft">
       <div className="flex items-center justify-between">
         <span className="font-mono text-[11px] text-brand-gold uppercase tracking-wide">
           {draft.slug}
@@ -156,31 +161,35 @@ export default function ServicesManager() {
   }
 
   if (loading) {
-    return <Loader2 className="animate-spin text-brand-gold" size={26} />;
+    return (
+      <div>
+        <PageHeader title="Les 7 métiers" subtitle="Chargement…" />
+        <SkeletonGrid count={3} className="grid-cols-1" cardClass="h-56" />
+      </div>
+    );
   }
 
   return (
     <div>
-      <h1 className="font-sans font-extrabold text-2xl sm:text-3xl text-ink">Les 7 métiers</h1>
-      <p className="text-ink/55 font-light mt-2 max-w-lg">
-        Glissez-déposez pour changer l'ordre d'affichage. Chaque métier garde son propre
-        formulaire, entièrement personnalisable.
-      </p>
+      <PageHeader
+        title="Les 7 métiers"
+        subtitle="Glissez-déposez pour changer l'ordre d'affichage. Chaque métier garde son propre formulaire, entièrement personnalisable."
+      />
 
       <Reorder.Group
         axis="y"
         values={services}
         onReorder={handleReorder}
-        className="space-y-5 mt-8"
+        className="space-y-5"
       >
         <AnimatePresence>
           {services.map((service) => (
             <Reorder.Item key={service._id} value={service}>
               <div className="flex items-start gap-3">
-                <div className="mt-6 text-ink/25 cursor-grab active:cursor-grabbing">
+                <div className="mt-6 hidden sm:block text-ink/25 cursor-grab active:cursor-grabbing">
                   <GripVertical size={18} />
                 </div>
-                <div className="flex-1">
+                <div className="min-w-0 flex-1">
                   <ServiceEditor service={service} onSaved={handleSaved} />
                 </div>
               </div>

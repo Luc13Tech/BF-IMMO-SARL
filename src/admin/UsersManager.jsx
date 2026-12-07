@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Download, Loader2, Mail, Phone, Search, Heart } from 'lucide-react';
 import { getAllUsersAdmin } from '../api/client';
-import { PageHeader, Card, EmptyState } from './ui';
+import { PageHeader, Card, EmptyState, Skeleton } from './ui';
 import { downloadCsv, fmt } from './labels';
 
 const PAGE_SIZE = 25;
@@ -85,9 +85,11 @@ export default function UsersManager() {
         </label>
 
         {loading ? (
-          <div className="flex justify-center py-16">
-            <Loader2 className="animate-spin text-brand-gold" size={26} />
-          </div>
+        <div className="mt-6 space-y-3" role="status" aria-label="Chargement">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-20 rounded-[18px]" />
+          ))}
+        </div>
         ) : error ? (
           <EmptyState>{error}</EmptyState>
         ) : filtered.length === 0 ? (

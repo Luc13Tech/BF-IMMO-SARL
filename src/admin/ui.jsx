@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { AlertCircle, CheckCircle2, Search } from 'lucide-react';
 import { fmt } from './labels';
 
 /**
@@ -309,4 +310,119 @@ export function Donut({ items, size = 150, unit = 'visiteurs' }) {
 
 export function EmptyState({ children }) {
   return <p className="py-12 text-center font-light text-ink/50">{children}</p>;
+}
+
+// ---------------------------------------------------------------------------
+// Chargement, recherche, pastilles et notifications
+// ---------------------------------------------------------------------------
+
+export function Skeleton({ className = '' }) {
+  return <div aria-hidden="true" className={`animate-pulse rounded-xl bg-ink/[0.07] ${className}`} />;
+}
+
+/** Grille de cartes « squelette » affichée pendant un chargement. */
+export function SkeletonGrid({ count = 6, className = 'sm:grid-cols-2 lg:grid-cols-3', cardClass = 'h-64' }) {
+  return (
+    <div className={`grid gap-5 ${className}`} role="status" aria-label="Chargement">
+      {Array.from({ length: count }).map((_, i) => (
+        <Skeleton key={i} className={`${cardClass} rounded-[22px]`} />
+      ))}
+    </div>
+  );
+}
+
+export function SearchBox({ value, onChange, placeholder = 'Rechercher…', className = '' }) {
+  return (
+    <label className={`relative block ${className}`}>
+      <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/35" />
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        className="w-full rounded-xl border border-line bg-white py-2.5 pl-10 pr-4 text-sm outline-none transition-colors focus:border-brand-gold"
+      />
+    </label>
+  );
+}
+
+/** Pastille de filtre : <Chip active count>Libellé</Chip> */
+export function Chip({ active, count, onClick, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+        active ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink/60 hover:text-ink'
+      }`}
+    >
+      {children}
+      {count !== undefined && <span className="ml-1.5 opacity-60">{fmt(count)}</span>}
+    </button>
+  );
+}
+
+/** Petite carte-chiffre pour les en-têtes de page. */
+export function MiniStat({ label, value, tone = 'ink' }) {
+  const tones = {
+    ink: 'text-ink',
+    gold: 'text-brand-gold',
+    red: 'text-brand-red',
+    green: 'text-emerald-600',
+  };
+  return (
+    <div className="rounded-2xl border border-line/60 bg-white px-4 py-3 shadow-soft">
+      <p className={`font-sans text-xl font-extrabold leading-none ${tones[tone]}`}>{value}</p>
+      <p className="mt-1.5 text-[11px] font-medium text-ink/50">{label}</p>
+    </div>
+  );
+}
+
+const ToastContext = createContext(null);
+
+export function ToastProvider({ children }) {
+  const [items, setItems] = useState([]);
+
+  const push = useCallback((kind, message) => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setItems((list) => [...list.slice(-3), { id, kind, message }]);
+    setTimeout(() => setItems((list) => list.filter((t) => t.id !== id)), kind === 'error' ? 5500 : 3200);
+  }, []);
+
+  const api = useMemo(
+    () => ({
+      success: (m) => push('success', m),
+      error: (m) => push('error', m),
+      info: (m) => push('info', m),
+    }),
+    [push]
+  );
+
+  return (
+    <ToastContext.Provider value={api}>
+      {children}
+      <div
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-4 bottom-24 z-[80] flex flex-col items-center gap-2 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:items-end lg:bottom-8"
+      >
+        {items.map((t) => (
+          <div
+            key={t.id}
+            role="status"
+            className={`pointer-events-auto flex max-w-sm items-start gap-2.5 rounded-2xl px-4 py-3 text-sm font-medium text-white shadow-xl animate-[toast-in_.28s_ease-out] ${
+              t.kind === 'error' ? 'bg-brand-red' : t.kind === 'success' ? 'bg-emerald-600' : 'bg-ink'
+            }`}
+          >
+            <span className="mt-0.5 shrink-0">{t.kind === 'error' ? <AlertCircle size={16} /> : <CheckCircle2 size={16} />}</span>
+            <span>{t.message}</span>
+          </div>
+        ))}
+      </div>
+    </ToastContext.Provider>
+  );
+}
+
+const NOOP_TOAST = { success() {}, error() {}, info() {} };
+export function useToast() {
+  return useContext(ToastContext) || NOOP_TOAST;
 }

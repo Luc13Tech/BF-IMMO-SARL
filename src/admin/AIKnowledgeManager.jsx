@@ -8,6 +8,7 @@ import {
   updateFaq,
   deleteFaq,
 } from '../api/client';
+import { PageHeader, SearchBox, Chip, SkeletonGrid, EmptyState } from './ui';
 
 const CATEGORIES = [
   'general',
@@ -158,7 +159,7 @@ function FaqCard({ item, onUpdate, onDelete, onCreate }) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, height: 0 }}
-      className={`bg-white rounded-[20px] p-6 shadow-soft space-y-3 ${
+      className={`space-y-3 rounded-[20px] border border-line/50 bg-white p-6 shadow-soft ${
         item.isNew ? 'ring-2 ring-brand-gold' : ''
       }`}
     >
@@ -289,6 +290,7 @@ export default function AIKnowledgeManager() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [filterCategory, setFilterCategory] = useState('');
+  const [search, setSearch] = useState('');
 
   async function load() {
     setLoading(true);
@@ -416,79 +418,70 @@ export default function AIKnowledgeManager() {
   }
 
   // Une carte nouvelle reste visible même si un filtre est appliqué.
-  const filtered = filterCategory
+  const byCategory = filterCategory
     ? items.filter(
         (item) => item.isNew || item.category === filterCategory
       )
     : items;
+  const term = search.trim().toLowerCase();
+  const filtered = term
+    ? byCategory.filter(
+        (item) =>
+          item.isNew ||
+          `${item.question || ''} ${item.keywordsText || ''} ${item.answer || ''}`
+            .toLowerCase()
+            .includes(term)
+      )
+    : byCategory;
+  const countFor = (category) =>
+    items.filter((item) => !item.isNew && item.category === category).length;
 
   return (
     <div>
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div className="flex items-center gap-3">
-          <span className="w-11 h-11 rounded-full bg-ink flex items-center justify-center">
-            <Bot size={18} className="text-brand-red" />
-          </span>
-
-          <div>
-            <h1 className="font-sans font-extrabold text-2xl sm:text-3xl text-ink">
-              Assistant Virtuel
-            </h1>
-
-            <p className="text-ink/55 font-light text-sm mt-1">
-              {items.length} question(s) type — répond par mots-clés,
-              sans clé API ni service externe.
-            </p>
-          </div>
-        </div>
-
-        <motion.button
-          type="button"
-          whileHover={{ y: -2 }}
-          whileTap={{ scale: 0.97 }}
-          onClick={handleAdd}
-          className="flex items-center gap-2 bg-ink text-white text-sm font-semibold px-5 py-3 rounded-full"
-        >
-          <Plus size={16} />
-          Ajouter une question
-        </motion.button>
-      </div>
-
-      <div className="flex gap-2 mt-6 flex-wrap">
-        <button
-          type="button"
-          onClick={() => setFilterCategory('')}
-          className={`px-3 py-1.5 rounded-full text-xs font-mono uppercase border ${
-            !filterCategory
-              ? 'bg-ink text-white border-ink'
-              : 'border-line text-ink/50'
-          }`}
-        >
-          Toutes
-        </button>
-
-        {CATEGORIES.map((category) => (
-          <button
+      <PageHeader
+        title="Assistant Virtuel"
+        subtitle={`${items.length} question(s) type — répond par mots-clés, sans clé API ni service externe.`}
+        actions={
+          <motion.button
             type="button"
-            key={category}
-            onClick={() => setFilterCategory(category)}
-            className={`px-3 py-1.5 rounded-full text-xs font-mono uppercase border ${
-              filterCategory === category
-                ? 'bg-ink text-white border-ink'
-                : 'border-line text-ink/50'
-            }`}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={handleAdd}
+            className="flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white shadow-soft"
           >
-            {category}
-          </button>
-        ))}
+            <Plus size={16} />
+            Ajouter une question
+          </motion.button>
+        }
+      />
+
+      <div className="space-y-3">
+        <SearchBox
+          value={search}
+          onChange={setSearch}
+          placeholder="Rechercher une question, un mot-clé…"
+          className="sm:max-w-sm"
+        />
+        <div className="flex flex-wrap gap-2">
+          <Chip active={!filterCategory} count={items.filter((i) => !i.isNew).length} onClick={() => setFilterCategory('')}>
+            Toutes
+          </Chip>
+          {CATEGORIES.map((category) => (
+            <Chip
+              key={category}
+              active={filterCategory === category}
+              count={countFor(category)}
+              onClick={() => setFilterCategory(category)}
+            >
+              {category}
+            </Chip>
+          ))}
+        </div>
       </div>
 
       {loading ? (
-        <div className="py-16 flex justify-center">
-          <Loader2
-            className="animate-spin text-brand-gold"
-            size={26}
-          />
+        <div className="mt-6">
+          <SkeletonGrid count={4} className="sm:grid-cols-2" cardClass="h-56" />
         </div>
       ) : loadError ? (
         <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -502,7 +495,12 @@ export default function AIKnowledgeManager() {
           </button>
         </div>
       ) : (
-        <div className="grid sm:grid-cols-2 gap-5 mt-6">
+        <div className="mt-6 grid gap-5 sm:grid-cols-2">
+          {filtered.length === 0 && (
+            <div className="sm:col-span-2">
+              <EmptyState>Aucune question ne correspond à cette recherche.</EmptyState>
+            </div>
+          )}
           <AnimatePresence>
             {filtered.map((item) => (
               <FaqCard
