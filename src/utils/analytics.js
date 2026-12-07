@@ -4,7 +4,8 @@ import { api } from '../api/client';
  * Comptage anonyme des visites (statistiques de l'administration).
  * - aucun cookie, aucune donnée personnelle : un identifiant aléatoire par navigateur
  * - ne ralentit jamais le site : envoi en arrière-plan, erreurs ignorées
- * - ignoré pour un administrateur connecté (ses visites ne faussent pas les chiffres)
+ * - toutes les visites du site public sont comptées, y compris celles faites depuis un
+ *   navigateur où l'administrateur est connecté (pages /admin exclues)
  */
 
 const VISITOR_KEY = 'bfimmo_vid';
@@ -40,7 +41,6 @@ export function trackPage(pathname) {
   try {
     if (typeof window === 'undefined' || !pathname) return;
     if (pathname.startsWith('/admin')) return;
-    if (localStorage.getItem('bfimmo_admin_token')) return;
 
     const now = Date.now();
     if (lastHit.path === pathname && now - lastHit.at < 1500) return;
@@ -73,7 +73,7 @@ export function trackPage(pathname) {
       }
     }
 
-    fetch(`${api.defaults.baseURL}/analytics/hit`, {
+    fetch(`${api.defaults.baseURL}/visits`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

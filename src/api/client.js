@@ -100,5 +100,5 @@ export const toggleUserFavorite = (propertyId) => userApi.put(`/users/favorites/
 
 // ===== Statistiques et utilisateurs (admin, lecture seule) =====
 export const getAnalyticsOverview = (days = 30) =>
-  api.get('/analytics/admin/overview', { params: { days } }).then((r) => r.data.data);
+  api.get('/visits/admin/overview', { params: { days } }).then((r) => r.data.data);
 export const getAllUsersAdmin = () => api.get('/users/admin/all').then((r) => r.data.data);

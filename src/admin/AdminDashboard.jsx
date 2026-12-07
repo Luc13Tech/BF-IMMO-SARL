@@ -604,7 +604,8 @@ export default function AdminDashboard() {
             <span className="mr-2 font-mono text-[11px] uppercase tracking-[0.2em] text-brand-goldSoft">Rappel</span>
             Tout ce que vous modifiez ici (métiers, biens, textes, base de connaissance de l'Assistant IA)
             s'affiche immédiatement sur la plateforme publique. Les statistiques sont anonymes : aucune adresse IP
-            ni donnée personnelle n'est enregistrée, et vos propres visites d'administrateur ne sont pas comptées.
+            ni donnée personnelle n'est enregistrée. Chaque visite du site public est comptée (les pages
+            d'administration ne le sont pas).
           </p>
         </div>
       )}
