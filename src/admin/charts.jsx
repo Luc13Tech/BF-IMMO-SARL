@@ -7,7 +7,7 @@ import { fmt } from './labels';
  */
 
 /** Nombre qui s'anime de 0 jusqu'à sa valeur (désactivé si l'utilisateur limite les animations). */
-export function CountUp({ value, duration = 900, suffix = '', decimals = 0 }) {
+export function CountUp({ value, duration = 500, suffix = '', decimals = 0 }) {
   const target = Number(value) || 0;
   const [shown, setShown] = useState(target);
   const frame = useRef(0);
@@ -69,8 +69,8 @@ export function Trend({ current, previous, invert = false, light = false }) {
     : good
     ? 'bg-emerald-50 text-emerald-700'
     : bad
-    ? 'bg-red-50 text-brand-red'
-    : 'bg-ink/[0.06] text-ink/55';
+    ? 'bg-red-50 text-gdanger'
+    : 'bg-forest/[0.06] text-gink/55';
   const Icon = dir > 0 ? ArrowUpRight : dir < 0 ? ArrowDownRight : Minus;
 
   return (
@@ -85,7 +85,7 @@ export function Trend({ current, previous, invert = false, light = false }) {
 }
 
 /** Mini courbe d'évolution (carte KPI). */
-export function Sparkline({ data, color = '#B8923A', height = 38 }) {
+export function Sparkline({ data, color = '#2F5D46', height = 38 }) {
   const id = useMemo(() => `sp-${Math.random().toString(36).slice(2, 8)}`, []);
   const W = 120;
   const max = Math.max(1, ...data);
@@ -110,16 +110,16 @@ export function Sparkline({ data, color = '#B8923A', height = 38 }) {
 /** Carte chiffre-clé : valeur animée, tendance, mini courbe. */
 export function StatTile({ icon: Icon, label, value, decimals, suffix, sub, tone = 'gold', trend, spark, pulse }) {
   const tones = {
-    gold: { chip: 'bg-brand-gold/15 text-brand-gold', line: '#B8923A' },
-    ink: { chip: 'bg-ink text-brand-goldSoft', line: '#1E2027' },
-    red: { chip: 'bg-brand-red/10 text-brand-red', line: '#E2231A' },
-    green: { chip: 'bg-emerald-50 text-emerald-600', line: '#3E8E6A' },
+    gold: { chip: 'bg-gsand text-[#8A6A22]', line: '#C9A45C' },
+    ink: { chip: 'bg-gsand text-forest', line: '#2F5D46' },
+    red: { chip: 'bg-[#FBE9E2] text-terra', line: '#B5603B' },
+    green: { chip: 'bg-[#E1F0E6] text-[#2F7A52]', line: '#2F7A52' },
   }[tone];
 
   return (
-    <div className="group relative overflow-hidden rounded-[22px] border border-line/60 bg-white p-5 shadow-soft transition-transform duration-300 hover:-translate-y-0.5">
+    <div className="group relative overflow-hidden rounded-[18px] border border-gline bg-white p-[18px] shadow-gnah transition-transform duration-200 hover:-translate-y-px">
       <div className="flex items-start justify-between gap-2">
-        <span className={`flex h-11 w-11 items-center justify-center rounded-2xl ${tones.chip}`}>
+        <span className={`flex h-10 w-10 items-center justify-center rounded-[11px] ${tones.chip}`}>
           <Icon size={19} />
         </span>
         <div className="flex items-center gap-2">
@@ -132,11 +132,11 @@ export function StatTile({ icon: Icon, label, value, decimals, suffix, sub, tone
           {trend}
         </div>
       </div>
-      <p className="mt-4 font-sans text-[1.9rem] font-extrabold leading-none text-ink">
+      <p className="mt-3 text-[1.9rem] font-bold leading-[1.1] tabular-nums text-gink">
         <CountUp value={value} decimals={decimals} suffix={suffix} />
       </p>
-      <p className="mt-1.5 text-sm font-medium text-ink/70">{label}</p>
-      {sub && <p className="mt-0.5 text-xs font-light text-ink/45">{sub}</p>}
+      <p className="text-[0.9rem] text-[#75706A]">{label}</p>
+      {sub && <p className="mt-1 text-[0.8rem] text-[#75706A]">{sub}</p>}
       {spark && spark.length > 1 && (
         <div className="-mx-1 mt-3">
           <Sparkline data={spark} color={tones.line} />
@@ -181,7 +181,7 @@ export function Heatmap({ matrix }) {
                   width={cell}
                   height={cell}
                   rx="5"
-                  fill={v === 0 ? 'rgba(30,32,39,0.05)' : '#B8923A'}
+                  fill={v === 0 ? 'rgba(35,33,30,0.05)' : '#2F5D46'}
                   fillOpacity={v === 0 ? 1 : 0.18 + ratio * 0.82}
                 >
                   <title>{`${DAYS[d]} ${h} h : ${fmt(v)} page(s) vue(s)`}</title>
@@ -191,10 +191,10 @@ export function Heatmap({ matrix }) {
           </g>
         ))}
       </svg>
-      <div className="mt-2 flex items-center gap-2 text-[11px] text-ink/45">
+      <div className="mt-2 flex items-center gap-2 text-[11px] text-gink/45">
         Moins
         {[0.15, 0.4, 0.65, 0.9].map((o) => (
-          <span key={o} className="h-3 w-5 rounded" style={{ background: '#B8923A', opacity: o }} />
+          <span key={o} className="h-3 w-5 rounded" style={{ background: '#2F5D46', opacity: o }} />
         ))}
         Plus
       </div>
@@ -212,15 +212,15 @@ export function Funnel({ steps }) {
         return (
           <li key={st.label}>
             <div className="flex items-baseline justify-between gap-3 text-sm">
-              <span className="font-medium text-ink/80">
-                <span className="mr-2 font-mono text-[11px] text-ink/35">{i + 1}</span>
+              <span className="font-medium text-gink/80">
+                <span className="mr-2 font-mono text-[11px] text-gink/35">{i + 1}</span>
                 {st.label}
               </span>
-              <span className="shrink-0 font-mono text-xs text-ink/55">
-                {fmt(st.value)} {i > 0 && <span className="text-ink/35">· {pct} %</span>}
+              <span className="shrink-0 font-mono text-xs text-gink/55">
+                {fmt(st.value)} {i > 0 && <span className="text-gink/35">· {pct} %</span>}
               </span>
             </div>
-            <div className="mt-1.5 h-7 overflow-hidden rounded-xl bg-ink/[0.05]">
+            <div className="mt-1.5 h-7 overflow-hidden rounded-xl bg-forest/[0.05]">
               <div
                 className="flex h-full items-center justify-end rounded-xl pr-2 text-[11px] font-bold text-white transition-all duration-700"
                 style={{ width: `${Math.max(st.value ? 6 : 0, pct)}%`, background: st.color }}
@@ -236,7 +236,7 @@ export function Funnel({ steps }) {
 }
 
 /** Jauge circulaire en pourcentage. */
-export function Gauge({ percent, label, hint, color = '#B8923A', size = 118 }) {
+export function Gauge({ percent, label, hint, color = '#2F5D46', size = 118 }) {
   const p = Math.max(0, Math.min(100, Number(percent) || 0));
   const r = 44;
   const c = 2 * Math.PI * r;
@@ -256,18 +256,18 @@ export function Gauge({ percent, label, hint, color = '#B8923A', size = 118 }) {
           transform="rotate(-90 55 55)"
           style={{ transition: 'stroke-dasharray 0.9s ease' }}
         />
-        <text x="55" y="61" textAnchor="middle" fontSize="20" fontWeight="800" fill="#1E2027">
+        <text x="55" y="61" textAnchor="middle" fontSize="20" fontWeight="800" fill="#23211E">
           {p % 1 ? p.toFixed(1).replace('.', ',') : p} %
         </text>
       </svg>
-      <p className="mt-1 text-sm font-semibold text-ink/80">{label}</p>
-      {hint && <p className="mt-0.5 max-w-[11rem] text-[11px] font-light text-ink/45">{hint}</p>}
+      <p className="mt-1 text-sm font-semibold text-gink/80">{label}</p>
+      {hint && <p className="mt-0.5 max-w-[11rem] text-[11px] font-light text-gink/45">{hint}</p>}
     </div>
   );
 }
 
 /** 24 dernières heures : colonnes avec heures en légende. data = [{ t, visitors }] */
-export function HourBars({ data, color = '#B8923A', height = 96, light = false }) {
+export function HourBars({ data, color = '#2F5D46', height = 96, light = false }) {
   const max = Math.max(1, ...data.map((d) => d.visitors));
   return (
     <div>
@@ -287,7 +287,7 @@ export function HourBars({ data, color = '#B8923A', height = 96, light = false }
           );
         })}
       </div>
-      <div className={`mt-1.5 flex justify-between font-mono text-[10px] ${light ? 'text-white/45' : 'text-ink/40'}`}>
+      <div className={`mt-1.5 flex justify-between font-mono text-[10px] ${light ? 'text-white/45' : 'text-gink/40'}`}>
         <span>{new Date(data[0].t).getUTCHours()} h</span>
         <span>{new Date(data[Math.floor(data.length / 2)].t).getUTCHours()} h</span>
         <span>maintenant</span>
@@ -297,14 +297,14 @@ export function HourBars({ data, color = '#B8923A', height = 96, light = false }
 }
 
 /** Colonnes verticales étiquetées : [{ label, value }] */
-export function ColumnChart({ items, color = '#B8923A', height = 150 }) {
+export function ColumnChart({ items, color = '#2F5D46', height = 150 }) {
   const max = Math.max(1, ...items.map((i) => i.value));
   const best = items.reduce((b, i) => (i.value > b.value ? i : b), items[0]);
   return (
     <div className="flex items-end gap-2" style={{ height }}>
       {items.map((it) => (
         <div key={it.label} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-          <span className="font-mono text-[10px] text-ink/45">{it.value ? fmt(it.value) : ''}</span>
+          <span className="font-mono text-[10px] text-gink/45">{it.value ? fmt(it.value) : ''}</span>
           <div
             className="w-full rounded-t-xl transition-all duration-700"
             style={{
@@ -312,7 +312,7 @@ export function ColumnChart({ items, color = '#B8923A', height = 150 }) {
               background: it === best && it.value > 0 ? color : `${color}66`,
             }}
           />
-          <span className="text-[11px] font-medium text-ink/55">{it.label}</span>
+          <span className="text-[11px] font-medium text-gink/55">{it.label}</span>
         </div>
       ))}
     </div>

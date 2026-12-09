@@ -188,7 +188,7 @@ export default function PropertyVideosField({ videos, onChange, sessionIds, onBu
 
   return (
     <div>
-      <p className="text-xs font-mono uppercase tracking-wide text-ink/40 mb-2">
+      <p className="text-xs font-mono uppercase tracking-wide text-gink/40 mb-2">
         Vidéos du bien ({list.length}/{MAX_VIDEOS})
       </p>
 
@@ -197,9 +197,9 @@ export default function PropertyVideosField({ videos, onChange, sessionIds, onBu
           {list.map((video, i) => (
             <li
               key={video._id || video.publicId || video.url}
-              className="flex items-center gap-3 rounded-2xl border border-line p-2.5"
+              className="flex items-center gap-3 rounded-2xl border border-gline p-2.5"
             >
-              <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-ink-soft to-ink">
+              <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-forest to-forest-d">
                 {video.thumbnail ? (
                   <img src={video.thumbnail} alt="" className="h-full w-full object-cover" />
                 ) : (
@@ -214,9 +214,9 @@ export default function PropertyVideosField({ videos, onChange, sessionIds, onBu
                   maxLength={120}
                   placeholder="Titre de la vidéo (ex : Visite du salon)"
                   aria-label="Titre de la vidéo"
-                  className="w-full rounded-lg border border-line px-3 py-1.5 text-[13px] outline-none focus:border-brand-gold"
+                  className="w-full rounded-lg border border-gline px-3 py-1.5 text-[13px] outline-none focus:border-forest"
                 />
-                <p className="mt-1 font-mono text-[10.5px] text-ink/45">
+                <p className="mt-1 font-mono text-[10.5px] text-gink/45">
                   {SOURCE_LABELS[video.source] || 'Vidéo'}
                   {video.duration > 0 ? ` · ${formatDuration(video.duration)}` : ''}
                   {i === 0 ? ' · vignette principale' : ''}
@@ -229,7 +229,7 @@ export default function PropertyVideosField({ videos, onChange, sessionIds, onBu
                   onClick={() => move(i, -1)}
                   disabled={i === 0}
                   aria-label="Monter la vidéo"
-                  className="rounded-md p-1 text-ink/40 hover:text-ink disabled:opacity-25"
+                  className="rounded-md p-1 text-gink/40 hover:text-gink disabled:opacity-25"
                 >
                   <ArrowUp size={14} />
                 </button>
@@ -238,7 +238,7 @@ export default function PropertyVideosField({ videos, onChange, sessionIds, onBu
                   onClick={() => move(i, 1)}
                   disabled={i === list.length - 1}
                   aria-label="Descendre la vidéo"
-                  className="rounded-md p-1 text-ink/40 hover:text-ink disabled:opacity-25"
+                  className="rounded-md p-1 text-gink/40 hover:text-gink disabled:opacity-25"
                 >
                   <ArrowDown size={14} />
                 </button>
@@ -248,7 +248,7 @@ export default function PropertyVideosField({ videos, onChange, sessionIds, onBu
                 type="button"
                 onClick={() => remove(i)}
                 aria-label="Supprimer cette vidéo"
-                className="shrink-0 rounded-full border border-line p-2 text-ink/40 transition-colors hover:border-brand-red hover:text-brand-red"
+                className="shrink-0 rounded-full border border-gline p-2 text-gink/40 transition-colors hover:border-gdanger hover:text-gdanger"
               >
                 <Trash2 size={14} />
               </button>
@@ -263,23 +263,23 @@ export default function PropertyVideosField({ videos, onChange, sessionIds, onBu
             <li
               key={u.key}
               className={`rounded-xl border px-3 py-2.5 text-[12.5px] ${
-                u.error ? 'border-red-200 bg-red-50 text-brand-redDark' : 'border-line'
+                u.error ? 'border-red-200 bg-red-50 text-terra-d' : 'border-gline'
               }`}
             >
               <div className="flex items-start gap-2">
                 {u.error ? (
                   <AlertCircle size={15} className="mt-0.5 shrink-0" />
                 ) : (
-                  <Loader2 size={15} className="mt-0.5 shrink-0 animate-spin text-brand-gold" />
+                  <Loader2 size={15} className="mt-0.5 shrink-0 animate-spin text-terra" />
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{u.name}</p>
                   {u.error ? (
                     <p className="mt-0.5">{u.error}</p>
                   ) : (
-                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink/10">
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-forest/10">
                       <div
-                        className="h-full rounded-full bg-brand-gold transition-all"
+                        className="h-full rounded-full bg-sun transition-all"
                         style={{ width: `${u.progress}%` }}
                       />
                     </div>
@@ -308,7 +308,7 @@ export default function PropertyVideosField({ videos, onChange, sessionIds, onBu
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={busy || slotsLeft <= 0}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line px-4 py-3 text-[13px] font-semibold text-ink/55 transition-colors hover:border-brand-gold hover:text-brand-gold disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-gline px-4 py-3 text-[13px] font-semibold text-gink/55 transition-colors hover:border-sun hover:text-terra disabled:opacity-50"
           >
             {busy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
             {busy ? 'Téléversement…' : 'Téléverser une vidéo'}
@@ -340,13 +340,13 @@ export default function PropertyVideosField({ videos, onChange, sessionIds, onBu
             }}
             placeholder="Coller un lien (YouTube, Facebook, TikTok…)"
             aria-label="Lien de la vidéo"
-            className="min-w-0 flex-1 rounded-xl border border-line px-3 py-2.5 text-[13px] outline-none focus:border-brand-gold"
+            className="min-w-0 flex-1 rounded-xl border border-gline px-3 py-2.5 text-[13px] outline-none focus:border-forest"
           />
           <button
             type="button"
             onClick={handleAddLink}
             aria-label="Ajouter ce lien"
-            className="shrink-0 rounded-xl bg-ink px-3.5 text-white transition-opacity hover:opacity-90"
+            className="shrink-0 rounded-xl bg-forest px-3.5 text-white transition-opacity hover:opacity-90"
           >
             <Plus size={16} />
           </button>
@@ -354,12 +354,12 @@ export default function PropertyVideosField({ videos, onChange, sessionIds, onBu
       </div>
 
       {linkError && (
-        <p className="mt-2 flex items-center gap-1.5 text-[12px] text-brand-redDark" role="alert">
+        <p className="mt-2 flex items-center gap-1.5 text-[12px] text-terra-d" role="alert">
           <Link2 size={13} /> {linkError}
         </p>
       )}
 
-      <p className="mt-2 text-[11px] leading-5 text-ink/40">
+      <p className="mt-2 text-[11px] leading-5 text-gink/40">
         Fichier : {MAX_VIDEO_MB} Mo maximum par vidéo (compressez à 20–50 Mo pour un chargement
         rapide sur mobile). Liens acceptés : YouTube, Facebook, TikTok ou fichier .mp4. Les
         vidéos sont enregistrées avec le bien : n'oubliez pas « Enregistrer le bien ».

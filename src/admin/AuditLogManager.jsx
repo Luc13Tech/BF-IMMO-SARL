@@ -20,13 +20,13 @@ const ACTIONS = [
 
 const ACTION_STYLES = {
   LOGIN: 'bg-emerald-50 text-emerald-700',
-  LOGOUT: 'bg-ink/10 text-ink/60',
+  LOGOUT: 'bg-forest/10 text-gink/60',
   VIEW_LEAD: 'bg-blue-50 text-blue-700',
   UPDATE_LEAD_STATUS: 'bg-amber-50 text-amber-700',
-  DELETE_LEAD: 'bg-red-50 text-brand-redDark',
+  DELETE_LEAD: 'bg-red-50 text-terra-d',
   CREATE_PROPERTY: 'bg-emerald-50 text-emerald-700',
   UPDATE_PROPERTY: 'bg-amber-50 text-amber-700',
-  DELETE_PROPERTY: 'bg-red-50 text-brand-redDark',
+  DELETE_PROPERTY: 'bg-red-50 text-terra-d',
   UPDATE_SERVICE: 'bg-amber-50 text-amber-700',
   UPDATE_CONTENT: 'bg-amber-50 text-amber-700',
 };
@@ -57,8 +57,8 @@ export default function AuditLogManager() {
         title="Journal de surveillance"
         subtitle={`${pagination.total} action(s) enregistrée(s) — réservé au superadmin.`}
         actions={
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink">
-            <ShieldCheck size={18} className="text-brand-goldSoft" />
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-forest">
+            <ShieldCheck size={18} className="text-sun-l" />
           </span>
         }
       />
@@ -71,7 +71,7 @@ export default function AuditLogManager() {
             setPage(1);
             setFilters((f) => ({ ...f, action: e.target.value }));
           }}
-          className="px-4 py-2.5 rounded-xl border border-line text-sm outline-none focus:border-brand-gold"
+          className="px-4 py-2.5 rounded-xl border border-gline text-sm outline-none focus:border-forest"
         >
           {ACTIONS.map((a) => (
             <option key={a.value} value={a.value}>
@@ -87,7 +87,7 @@ export default function AuditLogManager() {
             setPage(1);
             setFilters((f) => ({ ...f, from: e.target.value }));
           }}
-          className="px-4 py-2.5 rounded-xl border border-line text-sm outline-none focus:border-brand-gold"
+          className="px-4 py-2.5 rounded-xl border border-gline text-sm outline-none focus:border-forest"
         />
         <input
           type="date"
@@ -96,7 +96,7 @@ export default function AuditLogManager() {
             setPage(1);
             setFilters((f) => ({ ...f, to: e.target.value }));
           }}
-          className="px-4 py-2.5 rounded-xl border border-line text-sm outline-none focus:border-brand-gold"
+          className="px-4 py-2.5 rounded-xl border border-gline text-sm outline-none focus:border-forest"
         />
       </div>
 
@@ -108,7 +108,7 @@ export default function AuditLogManager() {
           ))}
         </div>
       ) : logs.length === 0 ? (
-        <p className="text-ink/50 font-light mt-10">Aucune action enregistrée pour ces filtres.</p>
+        <p className="text-gink/50 font-light mt-10">Aucune action enregistrée pour ces filtres.</p>
       ) : (
         <div className="mt-8 space-y-3">
           {logs.map((log, i) => (
@@ -117,18 +117,18 @@ export default function AuditLogManager() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: Math.min(i, 8) * 0.03 }}
-              className="flex flex-wrap items-start justify-between gap-4 rounded-[18px] border border-line/50 bg-white p-5 shadow-soft"
+              className="flex flex-wrap items-start justify-between gap-4 rounded-[18px] border border-gline bg-white p-5 shadow-gnah"
             >
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span
                     className={`text-[10.5px] font-mono uppercase tracking-wide px-2.5 py-1 rounded-full ${
-                      ACTION_STYLES[log.action] || 'bg-ink/10 text-ink/60'
+                      ACTION_STYLES[log.action] || 'bg-forest/10 text-gink/60'
                     }`}
                   >
                     {ACTIONS.find((a) => a.value === log.action)?.label || log.action}
                   </span>
-                  <span className="text-ink/30 text-xs font-mono">
+                  <span className="text-gink/30 text-xs font-mono">
                     {new Date(log.createdAt).toLocaleString('fr-FR', {
                       day: '2-digit',
                       month: 'short',
@@ -138,13 +138,13 @@ export default function AuditLogManager() {
                     })}
                   </span>
                 </div>
-                <p className="font-semibold text-ink text-sm mt-2">{log.adminEmail}</p>
+                <p className="font-semibold text-gink text-sm mt-2">{log.adminEmail}</p>
                 {log.details && (
-                  <p className="text-ink/60 font-light text-[13px] mt-1">{log.details}</p>
+                  <p className="text-gink/60 font-light text-[13px] mt-1">{log.details}</p>
                 )}
               </div>
               {log.ipAddress && (
-                <span className="font-mono text-[10.5px] text-ink/35 shrink-0">{log.ipAddress}</span>
+                <span className="font-mono text-[10.5px] text-gink/35 shrink-0">{log.ipAddress}</span>
               )}
             </motion.div>
           ))}
@@ -157,17 +157,17 @@ export default function AuditLogManager() {
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page <= 1}
-            className="p-2 rounded-full border border-line disabled:opacity-30"
+            className="p-2 rounded-full border border-gline disabled:opacity-30"
           >
             <ChevronLeft size={16} />
           </button>
-          <span className="text-sm font-mono text-ink/50">
+          <span className="text-sm font-mono text-gink/50">
             Page {pagination.page} / {pagination.totalPages}
           </span>
           <button
             onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
             disabled={page >= pagination.totalPages}
-            className="p-2 rounded-full border border-line disabled:opacity-30"
+            className="p-2 rounded-full border border-gline disabled:opacity-30"
           >
             <ChevronRight size={16} />
           </button>

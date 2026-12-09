@@ -69,7 +69,7 @@ export default function ContentManager() {
           disabled={saving}
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.97 }}
-          className="flex items-center gap-2 bg-brand-red text-white text-sm font-semibold px-6 py-3 rounded-full disabled:opacity-70"
+          className="flex items-center gap-2 bg-gdanger text-white text-sm font-semibold px-6 py-3 rounded-full disabled:opacity-70"
         >
           {saving ? (
             <Loader2 size={16} className="animate-spin" />
@@ -86,13 +86,13 @@ export default function ContentManager() {
       <div className="space-y-8">
         {grouped.map((group) => (
           <div key={group.section}>
-            <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-brand-gold mb-3">
+            <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-terra mb-3">
               {SECTION_LABELS[group.section] || group.section}
             </h2>
-            <div className="divide-y divide-line rounded-[20px] border border-line/50 bg-white shadow-soft">
+            <div className="divide-y divide-gline rounded-[18px] border border-gline bg-white shadow-gnah">
               {group.items.map((item) => (
                 <div key={item.key} className="p-5">
-                  <label className="block text-xs font-mono text-ink/40 mb-2">
+                  <label className="block text-xs font-mono text-gink/40 mb-2">
                     {item.label || item.key}
                   </label>
                   {String(item.value).length > 80 ? (
@@ -100,13 +100,13 @@ export default function ContentManager() {
                       value={item.value}
                       onChange={(e) => updateValue(item.key, e.target.value)}
                       rows={3}
-                      className="w-full px-4 py-2.5 rounded-xl border border-line text-sm outline-none focus:border-brand-gold"
+                      className="w-full px-4 py-2.5 rounded-xl border border-gline text-sm outline-none focus:border-forest"
                     />
                   ) : (
                     <input
                       value={item.value}
                       onChange={(e) => updateValue(item.key, e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl border border-line text-sm outline-none focus:border-brand-gold"
+                      className="w-full px-4 py-2.5 rounded-xl border border-gline text-sm outline-none focus:border-forest"
                     />
                   )}
                 </div>

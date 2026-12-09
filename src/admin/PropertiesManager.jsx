@@ -11,10 +11,10 @@ import { LISTING_LABELS, canonicalListing } from '../utils/propertyLabels';
 
 const STATUS_STYLES = {
   disponible: 'bg-emerald-500 text-white',
-  nouveau: 'bg-brand-gold text-white',
+  nouveau: 'bg-sun text-white',
   sous_offre: 'bg-amber-500 text-white',
-  loue: 'bg-ink text-white',
-  vendu: 'bg-brand-red text-white',
+  loue: 'bg-forest text-white',
+  vendu: 'bg-gdanger text-white',
 };
 const STATUS_LABELS = {
   disponible: 'Disponible',
@@ -232,7 +232,7 @@ function PropertyEditorModal({ property, onClose, onSaved }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-forest/60 backdrop-blur-sm flex items-center justify-center p-4"
       onClick={handleCancel}
     >
       <motion.div
@@ -243,13 +243,13 @@ function PropertyEditorModal({ property, onClose, onSaved }) {
         className="bg-white rounded-[26px] w-full max-w-2xl max-h-[88vh] overflow-y-auto p-8"
       >
         <div className="flex items-center justify-between mb-6">
-          <h3 className="font-sans font-extrabold text-xl text-ink">
+          <h3 className="font-sans font-extrabold text-xl text-gink">
             {draft._id ? 'Modifier le bien' : 'Nouveau bien'}
           </h3>
           <button
             type="button"
             onClick={handleCancel}
-            className="text-ink/40 hover:text-ink"
+            className="text-gink/40 hover:text-gink"
             aria-label="Fermer"
           >
             <X size={20} />
@@ -261,18 +261,18 @@ function PropertyEditorModal({ property, onClose, onSaved }) {
             placeholder="Titre (ex : Villa 4 pièces)"
             value={draft.title}
             onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-            className="w-full px-4 py-3 rounded-xl border border-line text-sm outline-none focus:border-brand-gold"
+            className="w-full px-4 py-3 rounded-xl border border-gline text-sm outline-none focus:border-forest"
           />
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] font-mono uppercase tracking-wide text-ink/40 mb-1.5">
+              <label className="block text-[11px] font-mono uppercase tracking-wide text-gink/40 mb-1.5">
                 Type de bien
               </label>
               <select
                 value={draft.type}
                 onChange={(e) => setDraft({ ...draft, type: e.target.value })}
-                className="w-full px-4 py-3 rounded-xl border border-line text-sm outline-none"
+                className="w-full px-4 py-3 rounded-xl border border-gline text-sm outline-none"
               >
                 {TYPE_OPTIONS.map((t) => (
                   <option key={t} value={t}>
@@ -283,13 +283,13 @@ function PropertyEditorModal({ property, onClose, onSaved }) {
             </div>
 
             <div>
-              <label className="block text-[11px] font-mono uppercase tracking-wide text-ink/40 mb-1.5">
+              <label className="block text-[11px] font-mono uppercase tracking-wide text-gink/40 mb-1.5">
                 Mode
               </label>
               <select
                 value={draft.listingType}
                 onChange={(e) => setDraft({ ...draft, listingType: e.target.value })}
-                className="w-full px-4 py-3 rounded-xl border border-line text-sm outline-none"
+                className="w-full px-4 py-3 rounded-xl border border-gline text-sm outline-none"
               >
                 {LISTING_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -302,7 +302,7 @@ function PropertyEditorModal({ property, onClose, onSaved }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] font-mono uppercase tracking-wide text-ink/40 mb-1.5">
+              <label className="block text-[11px] font-mono uppercase tracking-wide text-gink/40 mb-1.5">
                 Prix en FCFA (facultatif)
               </label>
               <input
@@ -312,18 +312,18 @@ function PropertyEditorModal({ property, onClose, onSaved }) {
                 placeholder="Prix sur demande"
                 value={draft.price ?? ''}
                 onChange={(e) => setDraft({ ...draft, price: e.target.value })}
-                className="w-full px-4 py-3 rounded-xl border border-line text-sm outline-none focus:border-brand-gold"
+                className="w-full px-4 py-3 rounded-xl border border-gline text-sm outline-none focus:border-forest"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-mono uppercase tracking-wide text-ink/40 mb-1.5">
+              <label className="block text-[11px] font-mono uppercase tracking-wide text-gink/40 mb-1.5">
                 Statut
               </label>
               <select
                 value={draft.status}
                 onChange={(e) => setDraft({ ...draft, status: e.target.value })}
-                className="w-full px-4 py-3 rounded-xl border border-line text-sm outline-none"
+                className="w-full px-4 py-3 rounded-xl border border-gline text-sm outline-none"
               >
                 {['disponible', 'nouveau', 'sous_offre', 'loue', 'vendu'].map((s) => (
                   <option key={s} value={s}>{s}</option>
@@ -336,7 +336,7 @@ function PropertyEditorModal({ property, onClose, onSaved }) {
             placeholder="Localisation (ex : Sicap Keur Massar, Dakar)"
             value={draft.location ?? ''}
             onChange={(e) => setDraft({ ...draft, location: e.target.value })}
-            className="w-full px-4 py-3 rounded-xl border border-line text-sm outline-none focus:border-brand-gold"
+            className="w-full px-4 py-3 rounded-xl border border-gline text-sm outline-none focus:border-forest"
           />
 
           <div className="grid grid-cols-3 gap-4">
@@ -345,21 +345,21 @@ function PropertyEditorModal({ property, onClose, onSaved }) {
               placeholder="Chambres"
               value={draft.bedrooms ?? 0}
               onChange={(e) => setDraft({ ...draft, bedrooms: e.target.value })}
-              className="px-4 py-3 rounded-xl border border-line text-sm outline-none"
+              className="px-4 py-3 rounded-xl border border-gline text-sm outline-none"
             />
             <input
               type="number"
               placeholder="Sdb"
               value={draft.bathrooms ?? 0}
               onChange={(e) => setDraft({ ...draft, bathrooms: e.target.value })}
-              className="px-4 py-3 rounded-xl border border-line text-sm outline-none"
+              className="px-4 py-3 rounded-xl border border-gline text-sm outline-none"
             />
             <input
               type="number"
               placeholder="Surface m²"
               value={draft.surface ?? 0}
               onChange={(e) => setDraft({ ...draft, surface: e.target.value })}
-              className="px-4 py-3 rounded-xl border border-line text-sm outline-none"
+              className="px-4 py-3 rounded-xl border border-gline text-sm outline-none"
             />
           </div>
 
@@ -368,11 +368,11 @@ function PropertyEditorModal({ property, onClose, onSaved }) {
             rows={3}
             value={draft.description ?? ''}
             onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-            className="w-full px-4 py-3 rounded-xl border border-line text-sm outline-none focus:border-brand-gold"
+            className="w-full px-4 py-3 rounded-xl border border-gline text-sm outline-none focus:border-forest"
           />
 
           <div>
-            <p className="text-xs font-mono uppercase tracking-wide text-ink/40 mb-2">
+            <p className="text-xs font-mono uppercase tracking-wide text-gink/40 mb-2">
               Photos (Cloudinary)
             </p>
             <div className="flex flex-wrap gap-3">
@@ -398,7 +398,7 @@ function PropertyEditorModal({ property, onClose, onSaved }) {
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
                 aria-label="Ajouter des photos"
-                className="w-20 h-20 rounded-xl border-2 border-dashed border-line flex items-center justify-center text-ink/40 hover:border-brand-gold hover:text-brand-gold transition-colors"
+                className="w-20 h-20 rounded-xl border-2 border-dashed border-gline flex items-center justify-center text-gink/40 hover:border-sun hover:text-terra transition-colors"
               >
                 {uploading
                   ? <Loader2 size={18} className="animate-spin" />
@@ -414,7 +414,7 @@ function PropertyEditorModal({ property, onClose, onSaved }) {
                 onChange={handleFiles}
               />
             </div>
-            <p className="text-[11px] text-ink/40 mt-2">
+            <p className="text-[11px] text-gink/40 mt-2">
               Sélectionnez une ou plusieurs images depuis la galerie du téléphone ou de l'ordinateur.
             </p>
           </div>
@@ -426,7 +426,7 @@ function PropertyEditorModal({ property, onClose, onSaved }) {
             onBusyChange={setVideoBusy}
           />
 
-          <label className="flex items-center gap-2 text-sm text-ink/60">
+          <label className="flex items-center gap-2 text-sm text-gink/60">
             <input
               type="checkbox"
               checked={Boolean(draft.featured)}
@@ -442,7 +442,7 @@ function PropertyEditorModal({ property, onClose, onSaved }) {
           disabled={saving || uploading || videoBusy}
           whileHover={{ y: -2 }}
           whileTap={{ scale: 0.97 }}
-          className="mt-6 w-full flex items-center justify-center gap-2 bg-brand-red text-white font-semibold py-3.5 rounded-full disabled:opacity-70"
+          className="mt-6 w-full flex items-center justify-center gap-2 bg-gdanger text-white font-semibold py-3.5 rounded-full disabled:opacity-70"
         >
           {saving
             ? <Loader2 size={16} className="animate-spin" />
@@ -540,7 +540,7 @@ export default function PropertiesManager() {
             whileHover={{ y: -2 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => setEditing({ ...EMPTY, images: [], videos: [] })}
-            className="flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white shadow-soft"
+            className="flex items-center gap-2 rounded-full bg-forest px-5 py-3 text-sm font-semibold text-white shadow-gnah"
           >
             <Plus size={16} /> Ajouter un bien
           </motion.button>
@@ -564,7 +564,7 @@ export default function PropertiesManager() {
             value={mediaFilter}
             onChange={(e) => setMediaFilter(e.target.value)}
             aria-label="Filtrer par médias"
-            className="rounded-xl border border-line bg-white px-4 py-2.5 text-sm outline-none focus:border-brand-gold"
+            className="rounded-xl border border-gline bg-white px-4 py-2.5 text-sm outline-none focus:border-forest"
           >
             <option value="">Tous les biens</option>
             <option value="videos">Avec vidéo</option>
@@ -577,7 +577,7 @@ export default function PropertiesManager() {
           <Chip active={!listingFilter} onClick={() => setListingFilter('')}>Tous</Chip>
           <Chip active={listingFilter === 'vente'} onClick={() => setListingFilter('vente')}>Vente</Chip>
           <Chip active={listingFilter === 'location'} onClick={() => setListingFilter('location')}>Location</Chip>
-          <span className="mx-1 hidden h-6 w-px self-center bg-line sm:block" />
+          <span className="mx-1 hidden h-6 w-px self-center bg-gline sm:block" />
           <Chip active={!statusFilter} onClick={() => setStatusFilter('')}>Toutes disponibilités</Chip>
           {Object.entries(STATUS_LABELS).map(([value, label]) => (
             <Chip key={value} active={statusFilter === value} onClick={() => setStatusFilter(statusFilter === value ? '' : value)}>
@@ -608,9 +608,9 @@ export default function PropertiesManager() {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: Math.min(i, 9) * 0.04 }}
-                className="group overflow-hidden rounded-[22px] border border-line/50 bg-white shadow-soft transition-shadow hover:shadow-[0_18px_40px_-18px_rgba(30,32,39,0.35)]"
+                className="group overflow-hidden rounded-[18px] border border-gline bg-white shadow-gnah transition-shadow hover:shadow-[0_18px_40px_-18px_rgba(30,32,39,0.35)]"
               >
-                <div className="relative h-44 overflow-hidden bg-gradient-to-br from-ink-soft to-ink">
+                <div className="relative h-44 overflow-hidden bg-gradient-to-br from-forest to-forest-d">
                   {cover ? (
                     <img
                       src={cover}
@@ -623,19 +623,19 @@ export default function PropertiesManager() {
                       <Building2 size={40} />
                     </div>
                   )}
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-ink/70 to-transparent" />
-                  <span className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-bold shadow ${STATUS_STYLES[p.status] || 'bg-white text-ink'}`}>
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-forest/70 to-transparent" />
+                  <span className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-bold shadow ${STATUS_STYLES[p.status] || 'bg-white text-gink'}`}>
                     {STATUS_LABELS[p.status] || p.status}
                   </span>
-                  <span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-ink shadow">
+                  <span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-gink shadow">
                     {LISTING_LABELS[p.listingType] || p.listingType}
                   </span>
                   <span className="absolute bottom-3 left-3 flex items-center gap-1.5">
-                    <span className="flex items-center gap-1 rounded-full bg-ink/75 px-2.5 py-1 text-[10.5px] font-semibold text-white backdrop-blur">
+                    <span className="flex items-center gap-1 rounded-full bg-forest/75 px-2.5 py-1 text-[10.5px] font-semibold text-white backdrop-blur">
                       <ImageIcon size={10} /> {photoCount}
                     </span>
                     {p.videos?.length > 0 && (
-                      <span className="flex items-center gap-1 rounded-full bg-brand-red px-2.5 py-1 text-[10.5px] font-semibold text-white">
+                      <span className="flex items-center gap-1 rounded-full bg-gdanger px-2.5 py-1 text-[10.5px] font-semibold text-white">
                         <Film size={10} /> {p.videos.length}
                       </span>
                     )}
@@ -643,15 +643,15 @@ export default function PropertiesManager() {
                 </div>
 
                 <div className="p-5">
-                  <p className="line-clamp-2 text-[15px] font-bold leading-snug text-ink">{p.title}</p>
-                  <p className="mt-1.5 flex items-center gap-1 text-xs font-light text-ink/55">
-                    <MapPin size={12} className="shrink-0 text-brand-gold" />
+                  <p className="line-clamp-2 text-[15px] font-bold leading-snug text-gink">{p.title}</p>
+                  <p className="mt-1.5 flex items-center gap-1 text-xs font-light text-gink/55">
+                    <MapPin size={12} className="shrink-0 text-terra" />
                     <span className="truncate">{p.location}</span>
                   </p>
-                  <p className="mt-3 font-sans text-base font-extrabold text-brand-gold">{formatPrice(p.price)}</p>
+                  <p className="mt-3 text-base font-bold text-terra">{formatPrice(p.price)}</p>
 
                   {(p.bedrooms > 0 || p.surface > 0) && (
-                    <p className="mt-2 flex items-center gap-4 text-xs text-ink/50">
+                    <p className="mt-2 flex items-center gap-4 text-xs text-gink/50">
                       {p.bedrooms > 0 && (
                         <span className="flex items-center gap-1"><BedDouble size={13} /> {p.bedrooms} ch.</span>
                       )}
@@ -665,7 +665,7 @@ export default function PropertiesManager() {
                     <button
                       type="button"
                       onClick={() => setEditing(p)}
-                      className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-line py-2.5 text-xs font-semibold text-ink transition-colors hover:border-brand-gold hover:text-brand-gold"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-gline py-2.5 text-xs font-semibold text-gink transition-colors hover:border-sun hover:text-terra"
                     >
                       <Pencil size={13} /> Modifier
                     </button>
@@ -673,7 +673,7 @@ export default function PropertiesManager() {
                       type="button"
                       onClick={() => handleDelete(p._id)}
                       aria-label="Supprimer le bien"
-                      className="rounded-full border border-line p-2.5 text-ink/40 transition-colors hover:border-brand-red hover:text-brand-red"
+                      className="rounded-full border border-gline p-2.5 text-gink/40 transition-colors hover:border-gdanger hover:text-gdanger"
                     >
                       <Trash2 size={14} />
                     </button>

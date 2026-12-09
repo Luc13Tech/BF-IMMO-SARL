@@ -159,12 +159,12 @@ function FaqCard({ item, onUpdate, onDelete, onCreate }) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, height: 0 }}
-      className={`space-y-3 rounded-[20px] border border-line/50 bg-white p-6 shadow-soft ${
-        item.isNew ? 'ring-2 ring-brand-gold' : ''
+      className={`space-y-3 rounded-[18px] border border-gline bg-white p-6 shadow-gnah ${
+        item.isNew ? 'ring-2 ring-forest' : ''
       }`}
     >
       {item.isNew && (
-        <p className="text-sm font-semibold text-ink">
+        <p className="text-sm font-semibold text-gink">
           Nouvelle question — remplissez les champs puis cliquez sur
           « Enregistrer ».
         </p>
@@ -179,7 +179,7 @@ function FaqCard({ item, onUpdate, onDelete, onCreate }) {
               category: e.target.value,
             }))
           }
-          className="text-xs font-mono uppercase px-2.5 py-1 rounded-full border border-line outline-none"
+          className="text-xs font-mono uppercase px-2.5 py-1 rounded-full border border-gline outline-none"
           aria-label="Catégorie de la question"
         >
           {CATEGORIES.map((category) => (
@@ -190,7 +190,7 @@ function FaqCard({ item, onUpdate, onDelete, onCreate }) {
         </select>
 
         <div className="flex items-center gap-3">
-          <label className="flex items-center gap-1.5 text-xs text-ink/50">
+          <label className="flex items-center gap-1.5 text-xs text-gink/50">
             <input
               type="checkbox"
               checked={Boolean(draft.active)}
@@ -208,7 +208,7 @@ function FaqCard({ item, onUpdate, onDelete, onCreate }) {
             type="button"
             onClick={handleDelete}
             disabled={deleting || saving}
-            className="text-ink/30 hover:text-brand-red disabled:opacity-50"
+            className="text-gink/30 hover:text-gdanger disabled:opacity-50"
             aria-label="Supprimer cette question"
           >
             {deleting ? (
@@ -229,12 +229,12 @@ function FaqCard({ item, onUpdate, onDelete, onCreate }) {
           }))
         }
         placeholder="Question type (ex : Comment louer un bien ?)"
-        className="w-full px-4 py-2.5 rounded-xl border border-line text-sm font-semibold outline-none focus:border-brand-gold"
+        className="w-full px-4 py-2.5 rounded-xl border border-gline text-sm font-semibold outline-none focus:border-forest"
         aria-label="Question"
       />
 
       <div>
-        <label className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wide text-ink/40 mb-1.5">
+        <label className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wide text-gink/40 mb-1.5">
           <Tag size={11} />
           Mots-clés déclencheurs (séparés par des virgules)
         </label>
@@ -248,7 +248,7 @@ function FaqCard({ item, onUpdate, onDelete, onCreate }) {
             }))
           }
           placeholder="louer, location appartement, trouver location"
-          className="w-full px-4 py-2.5 rounded-xl border border-line text-sm outline-none focus:border-brand-gold font-mono"
+          className="w-full px-4 py-2.5 rounded-xl border border-gline text-sm outline-none focus:border-forest font-mono"
           aria-label="Mots-clés"
         />
       </div>
@@ -263,7 +263,7 @@ function FaqCard({ item, onUpdate, onDelete, onCreate }) {
         }
         placeholder="Réponse que l'Assistant donnera au visiteur…"
         rows={3}
-        className="w-full px-4 py-2.5 rounded-xl border border-line text-sm outline-none focus:border-brand-gold"
+        className="w-full px-4 py-2.5 rounded-xl border border-gline text-sm outline-none focus:border-forest"
         aria-label="Réponse"
       />
 
@@ -272,7 +272,7 @@ function FaqCard({ item, onUpdate, onDelete, onCreate }) {
         onClick={handleSave}
         disabled={saving || deleting}
         whileTap={{ scale: 0.97 }}
-        className="flex items-center gap-2 text-sm font-semibold text-ink disabled:opacity-50"
+        className="flex items-center gap-2 text-sm font-semibold text-gink disabled:opacity-50"
       >
         {saving ? (
           <Loader2 size={14} className="animate-spin" />
@@ -447,7 +447,7 @@ export default function AIKnowledgeManager() {
             whileHover={{ y: -2 }}
             whileTap={{ scale: 0.97 }}
             onClick={handleAdd}
-            className="flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white shadow-soft"
+            className="flex items-center gap-2 rounded-full bg-forest px-5 py-3 text-sm font-semibold text-white shadow-gnah"
           >
             <Plus size={16} />
             Ajouter une question

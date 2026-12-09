@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import {
   getAnalyticsOverview,
+  getCachedOverview,
   getAllLeads,
   getAllPropertiesAdmin,
   getAllServicesAdmin,
@@ -40,14 +41,14 @@ const PERIODS = [
   { value: 365, label: '1 an' },
 ];
 
-const DEVICE_COLORS = { mobile: '#B8923A', tablet: '#E2231A', desktop: '#1E2027' };
-const PALETTE = ['#B8923A', '#1E2027', '#E2231A', '#3E8E6A', '#7C8DB0', '#D8BD7E', '#A8140F', '#5B6770'];
+const DEVICE_COLORS = { mobile: '#2F5D46', tablet: '#C9A45C', desktop: '#B5603B' };
+const PALETTE = ['#2F5D46', '#B5603B', '#C9A45C', '#5B7F95', '#8A6E9E', '#6E8B3D', '#B98B6E', '#4A4A52'];
 
 const LEAD_STATUS = {
-  nouveau: { label: 'Nouveau', color: '#E2231A' },
-  en_cours: { label: 'En cours', color: '#D98E1F' },
-  traite: { label: 'Traité', color: '#3E8E6A' },
-  archive: { label: 'Archivé', color: '#9AA0A6' },
+  nouveau: { label: 'Nouveau', color: '#B5603B' },
+  en_cours: { label: 'En cours', color: '#B7791F' },
+  traite: { label: 'Traité', color: '#2F7A52' },
+  archive: { label: 'Archivé', color: '#9A938A' },
 };
 const PROPERTY_STATUS = {
   disponible: 'Disponible',
@@ -83,12 +84,12 @@ function timeAgo(iso) {
 function Insight({ icon: Icon, title, text }) {
   return (
     <li className="flex items-start gap-3">
-      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-gold/15 text-brand-gold">
+      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sun/15 text-terra">
         <Icon size={15} />
       </span>
       <div className="min-w-0">
-        <p className="text-[11px] font-mono uppercase tracking-wide text-ink/40">{title}</p>
-        <p className="text-sm font-medium leading-snug text-ink/85">{text}</p>
+        <p className="text-[11px] font-mono uppercase tracking-wide text-gink/40">{title}</p>
+        <p className="text-sm font-medium leading-snug text-gink/85">{text}</p>
       </div>
     </li>
   );
@@ -105,21 +106,21 @@ function formatTime(iso) {
 /** Première carte, mise en avant (fond sombre) comme dans l'admin de référence. */
 function HeroStat({ label, value, trend, spark }) {
   return (
-    <div className="relative col-span-2 overflow-hidden rounded-[22px] bg-gradient-to-br from-ink via-[#23252e] to-[#15161b] p-5 text-white shadow-soft sm:p-6 xl:col-span-1">
-      <div className="pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full bg-brand-gold/25 blur-3xl" />
-      <div className="relative flex items-start justify-between gap-3">
-        <p className="text-sm font-medium text-white/65">{label}</p>
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-brand-goldSoft">
-          <Users size={16} />
+    <div className="relative overflow-hidden rounded-[18px] bg-gradient-to-br from-forest to-forest-d p-[18px] text-white shadow-gnah">
+      <div className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-sun/20 blur-3xl" />
+      <div className="relative flex items-start justify-between gap-2">
+        <span className="flex h-10 w-10 items-center justify-center rounded-[11px] bg-white/[0.14] text-sun-l">
+          <Users size={19} />
         </span>
+        <div className="text-xs">{trend}</div>
       </div>
-      <p className="relative mt-3 font-sans text-5xl font-extrabold leading-none tracking-tight">
+      <p className="relative mt-3 text-[1.9rem] font-bold leading-[1.1] tabular-nums">
         <CountUp value={value} />
       </p>
-      <div className="relative mt-3 text-xs">{trend}</div>
+      <p className="relative text-[0.9rem] text-white/85">{label}</p>
       {spark && spark.length > 1 && (
-        <div className="relative mt-3 opacity-90">
-          <Sparkline data={spark} color="#D8BD7E" height={40} />
+        <div className="relative mt-2 opacity-90">
+          <Sparkline data={spark} color="#E5CF9F" height={30} />
         </div>
       )}
     </div>
@@ -163,7 +164,7 @@ function BasicFallback({ onRetry, error }) {
       </div>
 
       {stats && (
-        <div className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
           <KpiCard icon={Inbox} label="Demandes reçues" value={fmt(stats.leads)} sub={`${stats.newLeads} nouvelle(s)`} tone="red" />
           <KpiCard icon={Building2} label="Biens publiés" value={fmt(stats.properties)} tone="gold" />
           <KpiCard icon={Users} label="Métiers actifs" value={fmt(stats.services)} tone="ink" />
@@ -175,16 +176,19 @@ function BasicFallback({ onRetry, error }) {
 
 export default function AdminStats() {
   const [days, setDays] = useState(30);
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState(() => getCachedOverview(30));
+  const [loading, setLoading] = useState(() => !getCachedOverview(30));
   const [error, setError] = useState('');
 
   const load = useCallback(() => {
-    setLoading(true);
+    const cached = getCachedOverview(days);
+    if (cached) setData(cached);
+    else setLoading(true);
     setError('');
     getAnalyticsOverview(days)
       .then(setData)
       .catch((err) => {
+        if (getCachedOverview(days)) return; // on garde les derniers chiffres affichés
         setData(null);
         setError(err?.response?.data?.message || '');
       })
@@ -275,7 +279,7 @@ export default function AdminStats() {
               onClick={load}
               disabled={loading}
               aria-label="Actualiser"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-ink/60 transition-colors hover:text-ink disabled:opacity-50"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-gline bg-white text-gink/60 transition-colors hover:text-gink disabled:opacity-50"
             >
               <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
             </button>
@@ -285,7 +289,7 @@ export default function AdminStats() {
 
       {loading && !data && (
         <div className="space-y-6">
-          <SkeletonGrid count={6} className="grid-cols-2 xl:grid-cols-3" cardClass="h-32" />
+          <SkeletonGrid count={6} className="grid-cols-2 sm:grid-cols-3 min-[1280px]:grid-cols-6" cardClass="h-32" />
           <Skeleton className="h-72 rounded-[22px]" />
         </div>
       )}
@@ -296,7 +300,7 @@ export default function AdminStats() {
         <div className="space-y-6">
           {/* ===== Six chiffres clés ===== */}
           <Reveal i={0}>
-            <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 min-[1280px]:grid-cols-6">
               <HeroStat
                 label={`Visiteurs sur ${periodLabel}`}
                 value={data.visitors.period}
@@ -335,7 +339,7 @@ export default function AdminStats() {
           </Reveal>
 
           <Reveal i={1}>
-            <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
               <StatTile
                 icon={Users}
                 label="Utilisateurs inscrits"
@@ -359,10 +363,10 @@ export default function AdminStats() {
 
           {/* ===== Courbe + points à retenir ===== */}
           <Reveal i={2}>
-            <div className="grid gap-6 xl:grid-cols-[1.7fr_1fr]">
+            <div className="grid gap-6 lg:grid-cols-[1.7fr_1fr]">
               <Card title="Visites du site" hint={`Visiteurs uniques et pages vues · ${periodLabel}`}>
                 {!view.hasTraffic ? (
-                  <p className="py-10 text-center text-sm font-light text-ink/50">
+                  <p className="py-10 text-center text-sm font-light text-gink/50">
                     Le comptage vient de démarrer : les premières visites apparaîtront ici dès que des visiteurs
                     naviguent sur le site.
                   </p>
@@ -370,16 +374,16 @@ export default function AdminStats() {
                   <AreaChart
                     data={data.daily}
                     series={[
-                      { key: 'visitors', label: 'Visiteurs', color: '#B8923A', fill: true },
-                      { key: 'pageViews', label: 'Pages vues', color: '#1E2027' },
+                      { key: 'visitors', label: 'Visiteurs', color: '#2F5D46', fill: true },
+                      { key: 'pageViews', label: 'Pages vues', color: '#B5603B', dash: '5 4', width: 1.6 },
                     ]}
                   />
                 )}
               </Card>
 
-              <Card title="À retenir" hint="L'essentiel en un coup d'œil" right={<Lightbulb size={18} className="text-brand-gold" />}>
+              <Card title="À retenir" hint="L'essentiel en un coup d'œil" right={<Lightbulb size={18} className="text-terra" />}>
                 {!view.hasTraffic ? (
-                  <p className="text-sm font-light text-ink/50">Les points clés s'afficheront dès les premières visites.</p>
+                  <p className="text-sm font-light text-gink/50">Les points clés s'afficheront dès les premières visites.</p>
                 ) : (
                   <ul className="space-y-4">
                     {view.bestDay >= 0 && (
@@ -413,17 +417,17 @@ export default function AdminStats() {
               <Card title="Parcours des visiteurs" hint={`Du premier clic à la demande · ${periodLabel}`}>
                 <Funnel
                   steps={[
-                    { label: 'Visiteurs du site', value: view.funnel.visitors, color: '#1E2027' },
-                    { label: 'Ont consulté la fiche d’un bien', value: view.funnel.viewedProperty, color: '#B8923A' },
-                    { label: 'Ont envoyé une demande', value: view.funnel.leads, color: '#E2231A' },
+                    { label: 'Visiteurs du site', value: view.funnel.visitors, color: '#2F5D46' },
+                    { label: 'Ont consulté la fiche d’un bien', value: view.funnel.viewedProperty, color: '#C9A45C' },
+                    { label: 'Ont envoyé une demande', value: view.funnel.leads, color: '#B5603B' },
                   ]}
                 />
               </Card>
               <Card title="Indicateurs de performance">
                 <div className="grid grid-cols-3 gap-2">
-                  <Gauge percent={view.viewRate} label="Consultent un bien" color="#B8923A" size={96} />
-                  <Gauge percent={view.leadRate} label="Envoient une demande" color="#E2231A" size={96} />
-                  <Gauge percent={view.signupRate} label="Créent un compte" color="#3E8E6A" size={96} />
+                  <Gauge percent={view.viewRate} label="Consultent un bien" color="#2F5D46" size={96} />
+                  <Gauge percent={view.leadRate} label="Envoient une demande" color="#B5603B" size={96} />
+                  <Gauge percent={view.signupRate} label="Créent un compte" color="#2F7A52" size={96} />
                 </div>
               </Card>
             </div>
@@ -433,10 +437,10 @@ export default function AdminStats() {
           {view.heat.length === 7 && (
             <Reveal i={4}>
               <Card title="Quand vos visiteurs arrivent" hint={`Pages vues par jour de la semaine et par heure · ${periodLabel}`}>
-                <div className="grid items-start gap-6 xl:grid-cols-[1.8fr_1fr]">
+                <div className="grid items-start gap-6 lg:grid-cols-[1.8fr_1fr]">
                   <Heatmap matrix={view.heat} />
                   <div>
-                    <p className="mb-3 text-xs font-medium text-ink/55">Pages vues par jour de la semaine</p>
+                    <p className="mb-3 text-xs font-medium text-gink/55">Pages vues par jour de la semaine</p>
                     <ColumnChart
                       items={['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((label, i) => ({ label, value: view.daySums[i] }))}
                     />
@@ -470,7 +474,7 @@ export default function AdminStats() {
           {/* ===== Contenus les plus consultés ===== */}
           <Reveal i={6}>
             <div className="grid gap-6 lg:grid-cols-3">
-              <Card title="Biens les plus consultés" right={<Link to="/admin/biens" className="text-xs font-semibold text-brand-gold hover:underline">Gérer</Link>}>
+              <Card title="Biens les plus consultés" right={<Link to="/admin/biens" className="text-xs font-semibold text-terra hover:underline">Gérer</Link>}>
                 <BarList
                   items={data.topProperties.map((p) => ({ key: p.path, label: p.title, value: p.views, sub: `${fmt(p.visitors)} visiteur(s)` }))}
                   empty="Aucune fiche de bien consultée sur la période."
@@ -478,13 +482,13 @@ export default function AdminStats() {
               </Card>
               <Card title="Vidéos les plus vues" hint="Galerie Vidéo">
                 <BarList
-                  color="#E2231A"
+                  color="#B5603B"
                   items={data.topVideos.map((p) => ({ key: p.path, label: p.title, value: p.views, sub: `${fmt(p.visitors)} visiteur(s)` }))}
                   empty="Aucune vidéo consultée sur la période."
                 />
               </Card>
               <Card title="Pages les plus vues">
-                <BarList color="#1E2027" items={data.topPages.map((p) => ({ key: p.path, label: pageLabel(p.path), value: p.views }))} />
+                <BarList color="#23211E" items={data.topPages.map((p) => ({ key: p.path, label: pageLabel(p.path), value: p.views }))} />
               </Card>
             </div>
           </Reveal>
@@ -492,9 +496,9 @@ export default function AdminStats() {
           {/* ===== Demandes ===== */}
           <Reveal i={7}>
             <div className="grid gap-6 lg:grid-cols-3">
-              <Card title="Demandes par service" right={<Link to="/admin/demandes" className="flex items-center gap-1 text-xs font-semibold text-brand-gold hover:underline">Voir tout <ArrowUpRight size={12} /></Link>}>
+              <Card title="Demandes par service" right={<Link to="/admin/demandes" className="flex items-center gap-1 text-xs font-semibold text-terra hover:underline">Voir tout <ArrowUpRight size={12} /></Link>}>
                 <BarList
-                  color="#E2231A"
+                  color="#B5603B"
                   items={data.leads.byService.map((s) => ({ label: SERVICE_LABELS[s.label] || s.label, value: s.count }))}
                   empty="Aucune demande sur la période."
                 />
@@ -510,7 +514,7 @@ export default function AdminStats() {
                 />
               </Card>
               <Card title="Demandes par jour" hint={periodLabel}>
-                <MiniBars data={data.leadsDaily || []} valueKey="leads" color="#E2231A" height={120} />
+                <MiniBars data={data.leadsDaily || []} valueKey="leads" color="#B5603B" height={120} />
               </Card>
             </div>
           </Reveal>
@@ -529,7 +533,7 @@ export default function AdminStats() {
                   <BarList items={data.catalog.byType.slice(0, 6).map((r) => ({ label: TYPE_LABELS[r.label] || r.label, value: r.count }))} />
                 </Card>
                 <Card title="Disponibilité">
-                  <BarList color="#3E8E6A" items={data.catalog.byStatus.map((r) => ({ label: PROPERTY_STATUS[r.label] || r.label, value: r.count }))} />
+                  <BarList color="#2F7A52" items={data.catalog.byStatus.map((r) => ({ label: PROPERTY_STATUS[r.label] || r.label, value: r.count }))} />
                 </Card>
               </div>
             </Reveal>

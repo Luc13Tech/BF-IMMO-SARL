@@ -6,17 +6,17 @@ import { PageHeader, SkeletonGrid, useToast } from './ui';
 
 function FieldEditor({ field, onChange, onRemove }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-offwhite p-3">
+    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-ivory p-3">
       <input
         value={field.label}
         onChange={(e) => onChange({ ...field, label: e.target.value })}
         placeholder="Libellé du champ"
-        className="min-w-0 flex-1 basis-40 px-3 py-2 rounded-lg border border-line text-sm outline-none focus:border-brand-gold"
+        className="min-w-0 flex-1 basis-40 px-3 py-2 rounded-lg border border-gline text-sm outline-none focus:border-forest"
       />
       <select
         value={field.type}
         onChange={(e) => onChange({ ...field, type: e.target.value })}
-        className="px-3 py-2 rounded-lg border border-line text-sm outline-none"
+        className="px-3 py-2 rounded-lg border border-gline text-sm outline-none"
       >
         {['text', 'email', 'tel', 'number', 'select', 'textarea', 'date'].map((t) => (
           <option key={t} value={t}>
@@ -24,7 +24,7 @@ function FieldEditor({ field, onChange, onRemove }) {
           </option>
         ))}
       </select>
-      <button onClick={onRemove} className="text-ink/30 hover:text-brand-red p-2">
+      <button onClick={onRemove} className="text-gink/30 hover:text-gdanger p-2">
         <Trash2 size={15} />
       </button>
     </div>
@@ -72,12 +72,12 @@ function ServiceEditor({ service, onSaved }) {
   }
 
   return (
-    <div className="space-y-4 rounded-[22px] border border-line/50 bg-white p-6 shadow-soft">
+    <div className="space-y-4 rounded-[18px] border border-gline bg-white p-6 shadow-gnah">
       <div className="flex items-center justify-between">
-        <span className="font-mono text-[11px] text-brand-gold uppercase tracking-wide">
+        <span className="font-mono text-[11px] text-terra uppercase tracking-wide">
           {draft.slug}
         </span>
-        <label className="flex items-center gap-2 text-xs text-ink/60">
+        <label className="flex items-center gap-2 text-xs text-gink/60">
           <input
             type="checkbox"
             checked={draft.active}
@@ -90,17 +90,17 @@ function ServiceEditor({ service, onSaved }) {
       <input
         value={draft.name}
         onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-        className="w-full px-4 py-2.5 rounded-xl border border-line text-base font-bold outline-none focus:border-brand-gold"
+        className="w-full px-4 py-2.5 rounded-xl border border-gline text-base font-bold outline-none focus:border-forest"
       />
       <textarea
         value={draft.shortDescription}
         onChange={(e) => setDraft({ ...draft, shortDescription: e.target.value })}
         rows={2}
-        className="w-full px-4 py-2.5 rounded-xl border border-line text-sm outline-none focus:border-brand-gold"
+        className="w-full px-4 py-2.5 rounded-xl border border-gline text-sm outline-none focus:border-forest"
       />
 
       <div>
-        <p className="text-xs font-mono uppercase tracking-wide text-ink/40 mb-2">
+        <p className="text-xs font-mono uppercase tracking-wide text-gink/40 mb-2">
           Champs du formulaire
         </p>
         <div className="space-y-2">
@@ -115,7 +115,7 @@ function ServiceEditor({ service, onSaved }) {
         </div>
         <button
           onClick={addField}
-          className="mt-2 flex items-center gap-1.5 text-brand-red text-sm font-semibold"
+          className="mt-2 flex items-center gap-1.5 text-gdanger text-sm font-semibold"
         >
           <Plus size={15} /> Ajouter un champ
         </button>
@@ -126,7 +126,7 @@ function ServiceEditor({ service, onSaved }) {
         disabled={saving}
         whileHover={{ y: -2 }}
         whileTap={{ scale: 0.97 }}
-        className="flex items-center gap-2 bg-ink text-white text-sm font-semibold px-6 py-3 rounded-full disabled:opacity-70"
+        className="flex items-center gap-2 bg-forest text-white text-sm font-semibold px-6 py-3 rounded-full disabled:opacity-70"
       >
         {saving ? (
           <Loader2 size={15} className="animate-spin" />
@@ -186,7 +186,7 @@ export default function ServicesManager() {
           {services.map((service) => (
             <Reorder.Item key={service._id} value={service}>
               <div className="flex items-start gap-3">
-                <div className="mt-6 hidden sm:block text-ink/25 cursor-grab active:cursor-grabbing">
+                <div className="mt-6 hidden sm:block text-gink/25 cursor-grab active:cursor-grabbing">
                   <GripVertical size={18} />
                 </div>
                 <div className="min-w-0 flex-1">

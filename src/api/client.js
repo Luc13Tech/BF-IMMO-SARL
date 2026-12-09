@@ -95,7 +95,11 @@ export const getFaqs = () => swr('faqs', () => api.get('/ai-assistant/faqs').the
 
 // ===== Admin =====
 export const login = (email, password) => api.post('/auth/login', { email, password }).then((r) => r.data);
-export const adminLogout = () => api.post('/auth/logout').then((r) => r.data);
+export const adminLogout = () =>
+  api
+    .post('/auth/logout')
+    .then((r) => r.data)
+    .finally(clearAdminCache);
 export const getMe = () => api.get('/auth/me').then((r) => r.data.admin);
 
 export const getAllServicesAdmin = () => api.get('/services/admin/all').then((r) => r.data.data);
@@ -163,6 +167,33 @@ export const getUserFavorites = () => userApi.get('/users/favorites').then((r) =
 export const toggleUserFavorite = (propertyId) => userApi.put(`/users/favorites/${propertyId}`).then((r) => r.data);
 
 // ===== Statistiques et utilisateurs (admin, lecture seule) =====
+// Les derniers chiffres vus restent en mémoire : la page s'ouvre tout de suite
+// avec eux, puis se met à jour dès que le serveur répond.
+const ADMIN_OV = 'bfimmo_admin_ov_';
+export function getCachedOverview(days = 30) {
+  try {
+    const raw = window.localStorage.getItem(ADMIN_OV + days);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+export function clearAdminCache() {
+  try {
+    Object.keys(window.localStorage)
+      .filter((k) => k.startsWith(ADMIN_OV))
+      .forEach((k) => window.localStorage.removeItem(k));
+  } catch {
+    // ignoré
+  }
+}
 export const getAnalyticsOverview = (days = 30) =>
-  api.get('/visits/admin/overview', { params: { days } }).then((r) => r.data.data);
+  api.get('/visits/admin/overview', { params: { days } }).then((r) => {
+    try {
+      window.localStorage.setItem(ADMIN_OV + days, JSON.stringify(r.data.data));
+    } catch {
+      // stockage plein : sans conséquence
+    }
+    return r.data.data;
+  });
 export const getAllUsersAdmin = () => api.get('/users/admin/all').then((r) => r.data.data);

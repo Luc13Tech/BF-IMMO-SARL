@@ -43,3 +43,11 @@ scroll-behavior: auto !important;
 @media (prefers-reduced-motion: reduce) {
   :where(.admin-skin) * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Administration : police et chiffres comme l'administration de référence */
+:where(.admin-skin) {
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+:where(.admin-skin) .font-sans { font-family: inherit; }
+:where(.admin-skin) .font-mono { font-family: inherit; letter-spacing: 0.02em; }
