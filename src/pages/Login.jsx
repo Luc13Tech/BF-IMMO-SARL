@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, Navigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Mail, Lock, Loader2, LogIn } from 'lucide-react';
 import { useUserAuth } from '../context/UserAuthContext';
@@ -7,12 +7,14 @@ import { useUserAuth } from '../context/UserAuthContext';
 export default function Login() {
   const { login, isAuthenticated } = useUserAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from || '/mon-compte';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  if (isAuthenticated) return <Navigate to="/mon-compte" replace />;
+  if (isAuthenticated) return <Navigate to={from} replace />;
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -20,7 +22,7 @@ export default function Login() {
     setLoading(true);
     try {
       await login(email, password);
-      navigate('/mon-compte');
+      navigate(from);
     } catch (err) {
       setError(err?.response?.data?.message || 'Identifiants incorrects.');
     } finally {
@@ -90,7 +92,7 @@ export default function Login() {
 
         <p className="text-center text-sm text-ink/50 font-light mt-6">
           Pas encore de compte ?{' '}
-          <Link to="/inscription" className="text-brand-red font-semibold hover:underline">
+          <Link to="/inscription" state={location.state} className="text-brand-red font-semibold hover:underline">
             S'inscrire
           </Link>
         </p>

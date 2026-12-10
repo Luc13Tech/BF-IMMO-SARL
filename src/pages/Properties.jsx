@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SlidersHorizontal, SearchX } from 'lucide-react';
 
@@ -305,6 +306,26 @@ export default function Properties() {
               </AnimatePresence>
             </>
           )}
+        </div>
+      </section>
+
+      <section className="pb-20 bg-offwhite">
+        <div className="container-bf">
+          <div className="rounded-[28px] bg-ink text-white p-8 sm:p-12 flex flex-col sm:flex-row sm:items-center gap-6 justify-between">
+            <div>
+              <h2 className="font-sans font-extrabold text-2xl">Vous êtes propriétaire ?</h2>
+              <p className="text-white/60 font-light mt-2 max-w-xl">
+                Proposez votre villa, appartement, terrain ou immeuble : créez votre espace, ajoutez photos et vidéos,
+                et notre équipe vous répond.
+              </p>
+            </div>
+            <Link
+              to="/proposer-mon-bien"
+              className="shrink-0 inline-flex items-center justify-center bg-brand-red text-white font-semibold px-8 py-3.5 rounded-full hover:-translate-y-0.5 transition-transform"
+            >
+              Proposer mon bien
+            </Link>
+          </div>
         </div>
       </section>
     </div>

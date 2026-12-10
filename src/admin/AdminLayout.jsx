@@ -15,9 +15,10 @@ import {
   Menu,
   X,
   ExternalLink,
+  UserCheck,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { adminLogout } from '../api/client';
+import { adminLogout, getSubmissionsSummary } from '../api/client';
 import { ToastProvider } from './ui';
 import logo from '../assets/images/logo.png';
 
@@ -41,6 +42,7 @@ const SECTIONS = [
     title: 'Clients',
     items: [
       { to: '/admin/demandes', label: 'Demandes reçues', icon: Inbox },
+      { to: '/admin/proprietaires', label: 'Propriétaires', icon: UserCheck, badgeKey: 'owners' },
       { to: '/admin/utilisateurs', label: 'Utilisateurs', icon: Users },
     ],
   },
@@ -60,6 +62,7 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [badges, setBadges] = useState({ owners: 0 });
 
   // « Journal de surveillance » n'apparaît que pour le rôle superadmin.
   // Rappel : ceci est uniquement cosmétique — la vraie protection est
@@ -73,6 +76,19 @@ export default function AdminLayout() {
     .flatMap((s) => s.items)
     .filter((i) => (i.end ? pathname === i.to : pathname.startsWith(i.to)))
     .sort((a, b) => b.to.length - a.to.length)[0];
+
+  // Pastille « nouvelles propositions / messages » du menu Propriétaires
+  useEffect(() => {
+    let cancelled = false;
+    getSubmissionsSummary()
+      .then((s) => {
+        if (!cancelled) setBadges({ owners: (s.nouveau || 0) + (s.unreadThreads || 0) });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
 
   // Ferme le menu mobile à chaque changement de page
   useEffect(() => {
@@ -135,6 +151,11 @@ export default function AdminLayout() {
                     <>
                       <item.icon size={18} className={isActive ? 'text-sun-l' : ''} />
                       {item.label}
+                      {item.badgeKey && badges[item.badgeKey] > 0 && (
+                        <span className="ml-auto rounded-full bg-terra px-2 py-0.5 text-[11px] font-bold leading-none text-white">
+                          {badges[item.badgeKey] > 99 ? '99+' : badges[item.badgeKey]}
+                        </span>
+                      )}
                     </>
                   )}
                 </NavLink>

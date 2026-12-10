@@ -26,6 +26,8 @@ const PAGE_LABELS = {
   '/connexion': 'Connexion',
   '/inscription': 'Inscription',
   '/mon-compte': 'Mon compte',
+  '/proposer-mon-bien': 'Proposer mon bien',
+  '/espace-proprietaire': 'Espace propriétaire',
 };
 
 export function pageLabel(path) {

@@ -14,6 +14,8 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import OwnerSubmit from './pages/OwnerSubmit';
+import OwnerSpace from './pages/OwnerSpace';
 import Account from './pages/Account';
 import RequireUser from './components/ui/RequireUser';
 import { getContent, DATA_UPDATED_EVENT } from './api/client';
@@ -30,6 +32,7 @@ import ContentManager from './admin/ContentManager';
 import AIKnowledgeManager from './admin/AIKnowledgeManager';
 import AuditLogManager from './admin/AuditLogManager';
 import UsersManager from './admin/UsersManager';
+import OwnerSubmissionsManager from './admin/OwnerSubmissionsManager';
 import ProtectedRoute from './admin/ProtectedRoute';
 import RequireRole from './components/ui/RequireRole';
 
@@ -78,6 +81,38 @@ function PublicLayout({ content }) {
           <Route path="/contact" element={<Contact />} />
           <Route path="/connexion" element={<Login />} />
           <Route path="/inscription" element={<Register />} />
+          <Route
+            path="/proposer-mon-bien"
+            element={
+              <RequireUser>
+                <OwnerSubmit />
+              </RequireUser>
+            }
+          />
+          <Route
+            path="/proposer-mon-bien/:id"
+            element={
+              <RequireUser>
+                <OwnerSubmit />
+              </RequireUser>
+            }
+          />
+          <Route
+            path="/espace-proprietaire"
+            element={
+              <RequireUser>
+                <OwnerSpace />
+              </RequireUser>
+            }
+          />
+          <Route
+            path="/espace-proprietaire/:id"
+            element={
+              <RequireUser>
+                <OwnerSpace />
+              </RequireUser>
+            }
+          />
           <Route
             path="/mon-compte"
             element={
@@ -128,6 +163,7 @@ export default function App() {
         <Route path="biens" element={<PropertiesManager />} />
         <Route path="demandes" element={<LeadsManager />} />
         <Route path="utilisateurs" element={<UsersManager />} />
+        <Route path="proprietaires" element={<OwnerSubmissionsManager />} />
         <Route path="contenu" element={<ContentManager />} />
         <Route path="assistant" element={<AIKnowledgeManager />} />
         <Route

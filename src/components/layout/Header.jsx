@@ -99,6 +99,13 @@ export default function Header() {
             ))}
 
             <Link
+              to="/proposer-mon-bien"
+              className="hidden xl:inline-flex items-center gap-1.5 ml-1 rounded-full border border-brand-gold/60 px-4 py-1.5 text-[12px] font-semibold uppercase tracking-wide text-brand-goldSoft hover:bg-brand-gold hover:text-ink transition-colors"
+            >
+              Proposer mon bien
+            </Link>
+
+            <Link
               to={isAuthenticated ? '/mon-compte' : '/connexion'}
               className="relative flex items-center gap-2 pl-5 ml-2 border-l border-white/15 text-white/75 hover:text-white transition-colors"
               aria-label={isAuthenticated ? 'Mon compte' : 'Se connecter'}
@@ -176,6 +183,20 @@ export default function Header() {
                 initial={{ opacity: 0, x: 40 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.15 + NAV.length * 0.06 }}
+              >
+                <NavLink
+                  to="/proposer-mon-bien"
+                  onClick={() => setOpen(false)}
+                  className="block py-3.5 text-2xl font-semibold text-brand-goldSoft border-b border-white/10"
+                  style={{ fontFamily: '"Times New Roman", Times, serif' }}
+                >
+                  Proposer mon bien
+                </NavLink>
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, x: 40 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.15 + (NAV.length + 1) * 0.06 }}
               >
                 <NavLink
                   to={isAuthenticated ? '/mon-compte' : '/connexion'}

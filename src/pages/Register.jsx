@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, Navigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { User, Mail, Phone, Lock, Loader2, UserPlus } from 'lucide-react';
 import { useUserAuth } from '../context/UserAuthContext';
@@ -7,11 +7,13 @@ import { useUserAuth } from '../context/UserAuthContext';
 export default function Register() {
   const { register, isAuthenticated } = useUserAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from || '/mon-compte';
   const [form, setForm] = useState({ fullName: '', email: '', phone: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  if (isAuthenticated) return <Navigate to="/mon-compte" replace />;
+  if (isAuthenticated) return <Navigate to={from} replace />;
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -19,7 +21,7 @@ export default function Register() {
     setLoading(true);
     try {
       await register(form);
-      navigate('/mon-compte');
+      navigate(from);
     } catch (err) {
       setError(err?.response?.data?.message || 'Une erreur est survenue.');
     } finally {
@@ -111,7 +113,7 @@ export default function Register() {
 
         <p className="text-center text-sm text-ink/50 font-light mt-6">
           Déjà inscrit ?{' '}
-          <Link to="/connexion" className="text-brand-red font-semibold hover:underline">
+          <Link to="/connexion" state={location.state} className="text-brand-red font-semibold hover:underline">
             Se connecter
           </Link>
         </p>

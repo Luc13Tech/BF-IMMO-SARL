@@ -1,7 +1,7 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { LogOut, Heart, User } from 'lucide-react';
+import { LogOut, Heart, User, Building2, ArrowRight } from 'lucide-react';
 import { useUserAuth } from '../context/UserAuthContext';
 import PropertyCard from '../components/properties/PropertyCard';
 
@@ -38,6 +38,22 @@ export default function Account() {
             <LogOut size={16} /> Déconnexion
           </button>
         </motion.div>
+
+        <Link
+          to="/espace-proprietaire"
+          className="group flex items-center gap-4 bg-ink text-white rounded-[24px] p-5 sm:p-6 mb-12 shadow-soft hover:-translate-y-0.5 transition-transform"
+        >
+          <span className="w-12 h-12 shrink-0 rounded-full bg-brand-gold/20 text-brand-goldSoft flex items-center justify-center">
+            <Building2 size={22} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-sans font-bold">Vous avez un bien à vendre, louer ou faire gérer ?</span>
+            <span className="block text-sm text-white/60 font-light">
+              Ouvrez votre espace propriétaire : proposez-le avec photos et vidéos, puis échangez avec notre équipe.
+            </span>
+          </span>
+          <ArrowRight size={20} className="shrink-0 text-brand-goldSoft group-hover:translate-x-1 transition-transform" />
+        </Link>
 
         <div className="flex items-center gap-2 mb-6">
           <Heart size={18} className="text-brand-red" />

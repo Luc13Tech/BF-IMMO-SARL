@@ -1,10 +1,11 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useUserAuth } from '../../context/UserAuthContext';
 
 export default function RequireUser({ children }) {
   const { isAuthenticated, loading } = useUserAuth();
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -15,7 +16,7 @@ export default function RequireUser({ children }) {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/connexion" replace />;
+    return <Navigate to="/connexion" replace state={{ from: location.pathname }} />;
   }
 
   return children;

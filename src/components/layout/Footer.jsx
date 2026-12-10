@@ -112,6 +112,11 @@ export default function Footer({ content = {} }) {
                 Galerie Vidéo
               </Link>
             </li>
+            <li>
+              <Link to="/proposer-mon-bien" className="text-brand-goldSoft hover:text-white transition-colors">
+                Propriétaire ? Proposez votre bien
+              </Link>
+            </li>
           </ul>
         </div>
       </div>

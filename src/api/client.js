@@ -197,3 +197,32 @@ export const getAnalyticsOverview = (days = 30) =>
     return r.data.data;
   });
 export const getAllUsersAdmin = () => api.get('/users/admin/all').then((r) => r.data.data);
+
+// ===== Espace propriétaire : propositions de biens =====
+export const getOwnerSubmissions = () => userApi.get('/owner/submissions').then((r) => r.data.data);
+export const getOwnerSubmission = (id) => userApi.get(`/owner/submissions/${id}`).then((r) => r.data.data);
+export const createOwnerSubmission = (payload) => userApi.post('/owner/submissions', payload).then((r) => r.data.data);
+export const updateOwnerSubmission = (id, payload) =>
+  userApi.put(`/owner/submissions/${id}`, payload).then((r) => r.data.data);
+export const sendOwnerMessage = (id, text) =>
+  userApi.post(`/owner/submissions/${id}/messages`, { text }).then((r) => r.data.data);
+export const getOwnerUnread = () => userApi.get('/owner/unread').then((r) => r.data.data.count);
+export const uploadOwnerImages = (files) => {
+  const form = new FormData();
+  files.forEach((f) => form.append('files', f));
+  return userApi
+    .post('/owner/upload/images', form, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 120000 })
+    .then((r) => r.data.data);
+};
+export const getOwnerVideoSignature = () => userApi.post('/owner/upload/video-signature').then((r) => r.data.data);
+
+// Administration : propositions reçues des propriétaires
+export const getAllSubmissionsAdmin = () => api.get('/owner/admin/all').then((r) => r.data.data);
+export const getSubmissionsSummary = () => api.get('/owner/admin/summary').then((r) => r.data.data);
+export const updateSubmissionStatus = (id, status) =>
+  api.put(`/owner/admin/${id}/status`, { status }).then((r) => r.data.data);
+export const updateSubmissionNote = (id, adminNote) =>
+  api.put(`/owner/admin/${id}/note`, { adminNote }).then((r) => r.data.data);
+export const sendSubmissionMessage = (id, text) =>
+  api.post(`/owner/admin/${id}/messages`, { text }).then((r) => r.data.data);
+export const markSubmissionRead = (id) => api.put(`/owner/admin/${id}/read`).then((r) => r.data);

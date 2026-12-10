@@ -50,8 +50,8 @@ function sendChunk({ cloudName, params, blob, headers, onLoaded }) {
  * @param {(percent:number)=>void} onProgress
  * @returns {Promise<{url:string, publicId:string, duration:number}>}
  */
-export async function uploadVideoToCloudinary(file, onProgress = () => {}) {
-  const sig = await getVideoUploadSignature();
+export async function uploadVideoToCloudinary(file, onProgress = () => {}, getSignature = getVideoUploadSignature) {
+  const sig = await getSignature();
 
   const params = {
     api_key: sig.apiKey,
