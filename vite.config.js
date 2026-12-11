@@ -25,7 +25,7 @@ export default defineConfig({
       },
       workbox: {
         // Version du cache du Service Worker : à incrémenter à chaque livraison.
-        cacheId: 'bfimmo-v1.9.0',
+        cacheId: 'bfimmo-v1.9.1',
 
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
 

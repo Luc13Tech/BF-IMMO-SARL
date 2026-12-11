@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import Hero from '../components/home/Hero';
 import ServicesGrid from '../components/home/ServicesGrid';
+import OwnerCta from '../components/home/OwnerCta';
 import {
   getServices,
   getContent,
@@ -55,6 +56,8 @@ export default function Home() {
         subtitle={content['hero.subtitle']}
         featuredProperties={featuredProperties}
       />
+
+      <OwnerCta />
 
       {loading ? (
         <div className="py-28 text-center font-mono text-sm text-ink/40">

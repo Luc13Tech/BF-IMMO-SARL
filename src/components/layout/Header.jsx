@@ -100,7 +100,7 @@ export default function Header() {
 
             <Link
               to="/proposer-mon-bien"
-              className="hidden xl:inline-flex items-center gap-1.5 ml-1 rounded-full border border-brand-gold/60 px-4 py-1.5 text-[12px] font-semibold uppercase tracking-wide text-brand-goldSoft hover:bg-brand-gold hover:text-ink transition-colors"
+              className="inline-flex items-center gap-1.5 ml-1 whitespace-nowrap rounded-full bg-brand-gold px-3 xl:px-4 py-1.5 text-[11px] xl:text-[12px] font-semibold uppercase tracking-wide text-ink hover:bg-brand-goldSoft transition-colors"
             >
               Proposer mon bien
             </Link>
@@ -126,7 +126,14 @@ export default function Header() {
             <AppActions variant="popover" />
           </nav>
 
-          <div className="flex items-center gap-4 lg:hidden">
+          <div className="flex items-center gap-3 lg:hidden">
+            <Link
+              to="/proposer-mon-bien"
+              aria-label="Proposer mon bien"
+              className="whitespace-nowrap rounded-full bg-brand-gold px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink max-[359px]:hidden"
+            >
+              + Proposer
+            </Link>
             <Link to={isAuthenticated ? '/mon-compte' : '/connexion'} className="text-white p-1 relative">
               <User size={22} />
               {isAuthenticated && favorites.length > 0 && (
